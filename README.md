@@ -15,8 +15,9 @@ Router让所有页面都先转到auth认证页面
 多用用vscode的toggle word wrap自动换行功能
 
 shadcn库里的tabs正好用于认证 \
-npx shadcn-ui@latest add tabs \
-npx shadcn-ui@latest add input \
+npx shadcn@latest add tabs -- 像是创建个菜单\
+npx shadcn@latest add input \
+npx shadcn@latest add sonner -- 跳出一个弹窗 \
 记得都要导入！
 
 Tabs是点一下切换内容的，比如Login和Signup切换下界面，不是那种Button，Button是处理点击事件 - Tabs似乎就是不同的菜单
@@ -31,7 +32,11 @@ npm i express dotenv cors cookie-parser mongoose bcrypt jsonwebtoken \
 
 安全提示，重要信息放在.env中，.env也要放入.gitignore中
 
+sonner用于跳出弹窗，提示一些失败或成功消息，比如注册失败/成功
+
 
 ## 一些问题处理记录
 最开始auth页面显示出了很大问题，后来发现其实都是细微语法问题，比如className写成clasName，比如Tabs类导入方式不正确 \
 这些其实ctrl+shift+i看网页的错误消息就能知道问题！不能只看代码！（一开始还以为遇到啥配置问题、版本兼容问题，差点放弃）
+
+一个奇怪的问题，明明client默认是5173端口，但是5174端口却也能访问网页？？但是因为server端cors只允许5173，所以5174端口发送请求会被拦截

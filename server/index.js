@@ -13,7 +13,7 @@ const app = express();
 const port = process.env.PORT || 3001; // 如果没有设置就默认3001
 const databaseURL = process.env.DATABASE_URL;
 
-// 允许跨域请求
+// 允许跨域请求 不拦截来自origin的methods请求
 app.use(
   cors({
     origin: [process.env.ORIGIN],
