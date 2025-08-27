@@ -3,7 +3,8 @@
 
 按照https://ui.shadcn.com/docs/installation/vite安装component库
 
-npm install react-router-dom
+npm install react-router-dom \
+npm install axios
 
 建立pages目录，里面有auth profile chat分别代码登录认证、选头像、聊天界面，里面都有个index.jsx写页面
 
@@ -25,6 +26,10 @@ Tabs是点一下切换内容的，比如Login和Signup切换下界面，不是�
 npm init --yes \
 npm i express dotenv cors cookie-parser mongoose bcrypt jsonwebtoken \
 之后还有一些细碎的小修改
+
+用express等搭建服务器的过程，让人感觉这套框架很成熟（毕竟流程比较固定，甚至很多业务都比较固定）
+
+安全提示，重要信息放在.env中，.env也要放入.gitignore中
 
 
 ## 一些问题处理记录

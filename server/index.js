@@ -1,0 +1,41 @@
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import mongoose from "mongoose";
+import authRoutes from "./routes/AuthRoutes.js";
+
+dotenv.config();
+
+// express 快速构建HTTP服务器、处理请求/响应
+const app = express();
+
+const port = process.env.PORT || 3001; // 如果没有设置就默认3001
+const databaseURL = process.env.DATABASE_URL;
+
+// 允许跨域请求
+app.use(
+  cors({
+    origin: [process.env.ORIGIN],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    credentials: true,
+  })
+);
+
+// 自动解析请求头中的Cookie字段，转化为req.cookies对象
+app.use(cookieParser());
+
+// 自动解析Content-Type:application/json的请求体
+app.use(express.json());
+
+app.use("/api/auth", authRoutes);
+
+const server = app.listen(port, () => {
+  console.log(`Server is running at http://localhost:${port}`);
+});
+
+// 连接到数据库
+mongoose
+  .connect(databaseURL)
+  .then(() => console.log("DB Connection Successfull"))
+  .catch((err) => console.log(err.message));
