@@ -1,9 +1,9 @@
+### client端基本搭建
 创建vite项目 npm create vite@latest realtime-chat-app -- --template react-ts
 
 按照https://ui.shadcn.com/docs/installation/vite安装component库
 
 npm install react-router-dom
-
 
 建立pages目录，里面有auth profile chat分别代码登录认证、选头像、聊天界面，里面都有个index.jsx写页面
 
@@ -19,6 +19,13 @@ npx shadcn-ui@latest add input \
 记得都要导入！
 
 Tabs是点一下切换内容的，比如Login和Signup切换下界面，不是那种Button，Button是处理点击事件 - Tabs似乎就是不同的菜单
+
+### server端基本搭建
+里面加个package.json
+npm init --yes \
+npm i express dotenv cors cookie-parser mongoose bcrypt jsonwebtoken \
+之后还有一些细碎的小修改
+
 
 ## 一些问题处理记录
 最开始auth页面显示出了很大问题，后来发现其实都是细微语法问题，比如className写成clasName，比如Tabs类导入方式不正确 \
