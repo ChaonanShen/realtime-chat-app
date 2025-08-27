@@ -10,7 +10,6 @@ function App() {
         <Route path="/auth" element={<Auth />} />
         <Route path="/chat" element={<Chat />} />
         <Route path="/profile" element={<Profile />} />
-        
         <Route path="*" element={<Navigate to="/auth" />} />{" "}
         {/* 其他未知页面都会导向auth认证 */}
       </Routes>

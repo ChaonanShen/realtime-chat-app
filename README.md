@@ -8,3 +8,18 @@ npm install react-router-dom
 建立pages目录，里面有auth profile chat分别代码登录认证、选头像、聊天界面，里面都有个index.jsx写页面
 
 Router让所有页面都先转到auth认证页面
+
+（安装Tailwind CSS IntelliSense的vscode插件，方便显示一些内容）
+
+多用用vscode的toggle word wrap自动换行功能
+
+shadcn库里的tabs正好用于认证 \
+npx shadcn-ui@latest add tabs \
+npx shadcn-ui@latest add input \
+记得都要导入！
+
+Tabs是点一下切换内容的，比如Login和Signup切换下界面，不是那种Button，Button是处理点击事件 - Tabs似乎就是不同的菜单
+
+## 一些问题处理记录
+最开始auth页面显示出了很大问题，后来发现其实都是细微语法问题，比如className写成clasName，比如Tabs类导入方式不正确 \
+这些其实ctrl+shift+i看网页的错误消息就能知道问题！不能只看代码！（一开始还以为遇到啥配置问题、版本兼容问题，差点放弃）
