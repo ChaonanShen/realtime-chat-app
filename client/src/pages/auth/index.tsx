@@ -7,12 +7,26 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
-import { SIGNUP_ROUTE } from "@/utils/constants";
+import { LOGIN_ROUTE, SIGNUP_ROUTE } from "@/utils/constants";
+import { useNavigate } from "react-router-dom";
 
 function Auth() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  const validateLogin = () => {
+    if (!email.length) {
+      toast.error("Email is required");
+      return false;
+    }
+    if (!password.length) {
+      toast.error("Password is required");
+      return false;
+    }
+    return true;
+  };
 
   const validateSignup = () => {
     if (!email.length) {
@@ -32,14 +46,52 @@ function Auth() {
 
   async function handleLogin() {
     // Login logic here
+    if (validateLogin()) {
+      try {
+        const response = await apiClient.post(
+          LOGIN_ROUTE,
+          { email, password },
+          { withCredentials: true }
+        );
+
+        // response返回正确，跳转到聊天界面
+        if (response.data.user.id) {
+          // 已设置profile直接跳转到聊天界面
+          if (response.data.user.profileSetup) navigate("/chat");
+          else navigate("/profile");
+        } else {
+          toast.error("Login failed!");
+          console.log(response);
+        }
+      } catch (error) {
+        // 4xx 5xx以上错误axios会直接抛异常 - 直接打印服务端定义的错误
+        toast.error(`Login failed! ${error.response.data}`);
+        console.log(error);
+      }
+    }
   }
 
   async function handleSignup() {
     // Signup logic here
     if (validateSignup()) {
-      toast.success("Signup successful!");
-      const response = await apiClient.post(SIGNUP_ROUTE, { email, password });
-      console.log({ response });
+      try {
+        const response = await apiClient.post(
+          SIGNUP_ROUTE,
+          { email, password },
+          { withCredentials: true } // 表示跨域请求时应该携带身份凭证
+        );
+
+        if (response.data.user.id) {
+          toast.success("Signup successful!");
+        } else {
+          toast.error("Signup failed!");
+          console.log(response);
+        }
+      } catch (error) {
+        // 4xx 5xx的错误axios会直接抛异常
+        toast.error(`Signup failed! ${error.response.data}`);
+        console.log(error);
+      }
     }
   }
 
@@ -61,7 +113,7 @@ function Auth() {
             </p>
           </div>
           <div className="flex items-center justify-center w-full">
-            <Tabs className="w-3/4">
+            <Tabs className="w-3/4" defaultValue="login">
               <TabsList className="bg-transparent rounded-none w-full">
                 <TabsTrigger
                   value="login"

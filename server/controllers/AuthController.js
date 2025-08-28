@@ -13,6 +13,17 @@ const createToken = (email, userId) => {
   return jwt.sign({ email, userId }, process.env.JWT_KEY, { expiresIn: maxAge });
 };
 
+/*
+  http状态码
+    200 请求成功 （这里用于登录login成功）
+    201 资源创建成功（这里用于用户注册signup成功）
+    400 请求参数错误（这里用于email/password未提供）
+    401 密码错误（身份认证错误）
+    404 服务器未找到对应资源，可能是URL错误或资源已删除（这里用于用户未找到）
+    409 请求本身没问题，但和服务器已有数据或状态发生冲突（这里用于用户名重复）
+    500 服务器内部错误
+*/
+
 export const signup = async (request, response, next) => {
   try {
     const { email, password } = request.body;
@@ -32,6 +43,51 @@ export const signup = async (request, response, next) => {
         id: user.id,
         email: user.email,
         profileSetup: user.profileSetup,
+      },
+    });
+  } catch (error) {
+    // mongodb这边把duplicate key的问题也通过throw方式抛异常
+    console.log({ error });
+    if (error.code === 11000) {
+      return response.status(409).send("Email already exists");
+    }
+    return response.status(500).send("Internal Server Error");
+  }
+};
+
+export const login = async (request, response, next) => {
+  try {
+    const { email, password } = request.body;
+    if (!email || !password) {
+      return response.status(400).send("Email and Password are required");
+    }
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return response.status(404).send("User not found");
+    }
+
+    const isMatch = await user.comparePassword(password);
+    if (!isMatch) {
+      return response.status(401).send("Incorrect password");
+    }
+
+    response.cookie("jwt", createToken(user.email, user.id), {
+      maxAge,
+      secure: true,
+      sameSite: "None",
+    });
+
+    // 登录是返回user所有内容
+    return response.status(200).json({
+      user: {
+        id: user.id,
+        email: user.email,
+        profileSetup: user.profileSetup,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        image: user.image,
+        color: user.color,
       },
     });
   } catch (error) {
