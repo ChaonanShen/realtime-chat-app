@@ -5,7 +5,7 @@ function Profile() {
   const { userInfo } = useAppStore();
   return (
     <div>
-      Profile: {userInfo?.email}
+      Profile
       <div>Email: {userInfo.email}</div>
       <div>ID: {userInfo.id}</div>
     </div>

@@ -10,7 +10,9 @@ const maxAge = 3 * 24 * 60 * 60 * 1000; // 3天(ms)
 */
 
 const createToken = (email, userId) => {
-  return jwt.sign({ email, userId }, process.env.JWT_KEY, { expiresIn: maxAge });
+  return jwt.sign({ email, userId }, process.env.JWT_KEY, {
+    expiresIn: maxAge,
+  });
 };
 
 /*
@@ -32,6 +34,7 @@ export const signup = async (request, response, next) => {
     }
 
     const user = await User.create({ email, password });
+    // 创建一个加密的，有时效性的身份凭证 jwt token
     response.cookie("jwt", createToken(user.email, user.id), {
       maxAge,
       secure: true,
@@ -62,6 +65,7 @@ export const login = async (request, response, next) => {
       return response.status(400).send("Email and Password are required");
     }
 
+    // 其实是findOne({email: email})   ES6简写允许当变量名和属性名相同时只写查询对象
     const user = await User.findOne({ email });
     if (!user) {
       return response.status(404).send("User not found");
@@ -79,6 +83,40 @@ export const login = async (request, response, next) => {
     });
 
     // 登录是返回user所有内容
+    return response.status(200).json({
+      user: {
+        id: user.id,
+        email: user.email,
+        profileSetup: user.profileSetup,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        image: user.image,
+        color: user.color,
+      },
+    });
+  } catch (error) {
+    console.log({ error });
+    return response.status(500).send("Internal Server Error");
+  }
+};
+
+export const getUserInfo = async (request, response, next) => {
+  try {
+    console.log(request.body);
+    console.log({
+      protocol: request.protocol,
+      host: request.get("host"), // 推荐用 request.get('host')
+      hostname: request.hostname,
+      originalUrl: request.originalUrl,
+      path: request.path,
+      query: request.query,
+    });
+
+    // 特别注意，express的request原本没有user，是在verifyToken里加的
+    const userId = request.userId;
+    // 注意这个userId是当时插入时mongodb生成的，所以能直接用mgdb原生findById查询
+    const user = await User.findById(userId);
+
     return response.status(200).json({
       user: {
         id: user.id,
