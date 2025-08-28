@@ -4,7 +4,8 @@
 按照https://ui.shadcn.com/docs/installation/vite安装component库
 
 npm install react-router-dom \
-npm install axios
+npm install axios \
+npm install zustand
 
 建立pages目录，里面有auth profile chat分别代码登录认证、选头像、聊天界面，里面都有个index.jsx写页面
 
@@ -21,6 +22,8 @@ npx shadcn@latest add sonner -- 跳出一个弹窗 \
 记得都要导入！
 
 Tabs是点一下切换内容的，比如Login和Signup切换下界面，不是那种Button，Button是处理点击事件 - Tabs似乎就是不同的菜单
+
+zustand状态管理库，方便在各个组件、文件之间共享状态
 
 ### server端基本搭建
 里面加个package.json

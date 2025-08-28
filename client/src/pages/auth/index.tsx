@@ -9,9 +9,11 @@ import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
 import { LOGIN_ROUTE, SIGNUP_ROUTE } from "@/utils/constants";
 import { useNavigate } from "react-router-dom";
+import { useAppStore } from "@/store";
 
 function Auth() {
   const navigate = useNavigate();
+  const { setUserInfo } = useAppStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -57,6 +59,7 @@ function Auth() {
         // response返回正确，跳转到聊天界面
         if (response.data.user.id) {
           // 已设置profile直接跳转到聊天界面
+          setUserInfo(response.data.user);
           if (response.data.user.profileSetup) navigate("/chat");
           else navigate("/profile");
         } else {
