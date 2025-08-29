@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useAppStore } from "@/store";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -20,6 +20,16 @@ function Profile() {
   const [image, setImage] = useState(null);
   const [hovered, setHovered] = useState(false); // 鼠标悬停在Avator上
   const [selectedColor, setSelectedColor] = useState(0);
+
+  // 如果设置过了，那重新回到profile界面的时候，先把firstName/lastName/image/color都填上，当然用户可以继续修改
+  useEffect(()=>{
+    if (userInfo.profileSetup) {
+      setFirstName(userInfo.firstName);
+      setLastName(userInfo.lastName);
+      setImage(userInfo.image);
+      setSelectedColor(userInfo.color);
+    }
+  }, [userInfo]);
 
   const validateProfile = () => {
     if (!firstName) {
