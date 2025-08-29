@@ -102,16 +102,6 @@ export const login = async (request, response, next) => {
 
 export const getUserInfo = async (request, response, next) => {
   try {
-    console.log(request.body);
-    console.log({
-      protocol: request.protocol,
-      host: request.get("host"), // 推荐用 request.get('host')
-      hostname: request.hostname,
-      originalUrl: request.originalUrl,
-      path: request.path,
-      query: request.query,
-    });
-
     // 特别注意，express的request原本没有user，是在verifyToken里加的
     const userId = request.userId;
     // 注意这个userId是当时插入时mongodb生成的，所以能直接用mgdb原生findById查询

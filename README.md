@@ -59,3 +59,5 @@ sonner用于跳出弹窗，提示一些失败或成功消息，比如注册失�
 注意mongodb查询 findOne findById两个原生函数 \
 findOne({email: email})就是根据email去查询（这email得是unique属性）ES6简写允许当变量名和属性名相同时只写查询对象，所以可以简写成findOne({email}) \
 但findById(userId)直接传入一个字符串/ObjectId即可，写findById({userId})反而成了findById({userId: userId})，会让mongoose试图把{userId: "xxx"}转换为一个ObjectId，导致失败 —— js中函数参数有没有{}有区别呐，有{}就成了传入一个对象，没{}就只是传入一个值
+
+这个maxAge时效的问题，缩小了但是jwt token一直是不变的，那不是没效果

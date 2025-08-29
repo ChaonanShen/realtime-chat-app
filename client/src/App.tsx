@@ -39,9 +39,15 @@ function App() {
         const response = await apiClient.get(GET_USER_INFO, {
           withCredentials: true,
         });
-        setUserInfo(response.data.user);
+
+        if (response.status === 200 && response.data.user.id) {
+          setUserInfo(response.data.user);
+        } else {
+          setUserInfo(undefined);
+        }
       } catch (error) {
         console.error("Error fetching user info:", error);
+        setUserInfo(undefined);
       } finally {
         // 无论成功，都要结束loading状态
         setLoading(false);
@@ -86,7 +92,7 @@ function App() {
             </PrivateRoute>
           }
         />
-        {/* <Route path="*" element={<Navigate to="/auth" />} /> */}
+        <Route path="*" element={<Navigate to="/auth" />} />
       </Routes>
     </BrowserRouter>
   );
