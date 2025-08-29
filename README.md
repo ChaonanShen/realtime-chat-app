@@ -1,63 +1,77 @@
-### client端基本搭建
-创建vite项目 npm create vite@latest realtime-chat-app -- --template react-ts
+### client 端基本搭建
+
+创建 vite 项目 npm create vite@latest realtime-chat-app -- --template react-ts
 
 按照https://ui.shadcn.com/docs/installation/vite安装component库
 
 npm install react-router-dom \
 npm install axios \
-npm install zustand
+npm install zustand \
+npm install react-icons
 
-建立pages目录，里面有auth profile chat分别代码登录认证、选头像、聊天界面，里面都有个index.jsx写页面
+建立 pages 目录，里面有 auth profile chat 分别代码登录认证、选头像、聊天界面，里面都有个 index.jsx 写页面
 
-Router让所有页面都先转到auth认证页面
+Router 让所有页面都先转到 auth 认证页面
 
-（安装Tailwind CSS IntelliSense的vscode插件，方便显示一些内容）
+（安装 Tailwind CSS IntelliSense 的 vscode 插件，方便显示一些内容）
 
-多用用vscode的toggle word wrap自动换行功能
+多用用 vscode 的 toggle word wrap 自动换行功能
 
-shadcn库里的tabs正好用于认证 \
+shadcn 库里的 tabs 正好用于认证 \
 npx shadcn@latest add tabs -- 像是创建个菜单\
 npx shadcn@latest add input \
 npx shadcn@latest add sonner -- 跳出一个弹窗 \
+npx shadcn@latest add avatar \
 记得都要导入！
 
-Tabs是点一下切换内容的，比如Login和Signup切换下界面，不是那种Button，Button是处理点击事件 - Tabs似乎就是不同的菜单
+Tabs 是点一下切换内容的，比如 Login 和 Signup 切换下界面，不是那种 Button，Button 是处理点击事件 - Tabs 似乎就是不同的菜单
 
-
-
+总体上有 auth profile chat 三个页面（src/pages）
 
 注册 登录逻辑梳理
 
-zustand状态管理库，方便在各个组件、文件之间共享状态，比如共享用户登录信息userInfo
+zustand 状态管理库，方便在各个组件、文件之间共享状态，比如共享用户登录信息 userInfo
 
-页面刷新的处理，甚至是需要给服务端发请求看看jwt token是否正确
+页面刷新的处理，甚至是需要给服务端发请求看看 jwt token 是否正确
 
-### server端基本搭建
-里面加个package.json
+除了 signup/login 之外，其他请求都要加上 withCredentials，也即加上了jwt token让server端能认证身份
+```js
+const response = await apiClient.post(
+  LOGIN_ROUTE,
+  { email, password },
+  { withCredentials: true }
+);
+```
+
+### server 端基本搭建
+
+里面加个 package.json
 npm init --yes \
 npm i express dotenv cors cookie-parser mongoose bcrypt jsonwebtoken \
 之后还有一些细碎的小修改
 
-用express等搭建服务器的过程，让人感觉这套框架很成熟（毕竟流程比较固定，甚至很多业务都比较固定）
+用 express 等搭建服务器的过程，让人感觉这套框架很成熟（毕竟流程比较固定，甚至很多业务都比较固定）
 
-安全提示，重要信息放在.env中，.env也要放入.gitignore中
+安全提示，重要信息放在.env 中，.env 也要放入.gitignore 中
 
-sonner用于跳出弹窗，提示一些失败或成功消息，比如注册失败/成功
+sonner 用于跳出弹窗，提示一些失败或成功消息，比如注册失败/成功
 
+客户端直接 npm run dev 运行，服务端 npx nodemon index.js 允许
 
 ## 一些问题处理记录
-最开始auth页面显示出了很大问题，后来发现其实都是细微语法问题，比如className写成clasName，比如Tabs类导入方式不正确 \
-这些其实ctrl+shift+i看网页的错误消息就能知道问题！不能只看代码！（一开始还以为遇到啥配置问题、版本兼容问题，差点放弃）
 
-奇怪的问题，明明client默认是5173端口，但是5174端口却也能访问网页？？但是因为server端cors只允许5173，所以5174端口发送请求会被拦截
+最开始 auth 页面显示出了很大问题，后来发现其实都是细微语法问题，比如 className 写成 clasName，比如 Tabs 类导入方式不正确 \
+这些其实 ctrl+shift+i 看网页的错误消息就能知道问题！不能只看代码！（一开始还以为遇到啥配置问题、版本兼容问题，差点放弃）
 
-待解决的问题，登录密码错误、注册email重复，这两个问题似乎client都没法直接接收，都会让axios报错？ - 没关系，直接try-catch语句中处理
+奇怪的问题，明明 client 默认是 5173 端口，但是 5174 端口却也能访问网页？？但是因为 server 端 cors 只允许 5173，所以 5174 端口发送请求会被拦截
 
-路由这部分 手误写错两个地方查错好久：1、前端fetchUserInfo用get，后端却注册成post，导致连不通 2、登录后本来直接跳到chat，但没设置profile就先设置，但是我把跳转到profile错写成跳转到auth，结果形成了一次神奇的chat-auth无限循环 \
+待解决的问题，登录密码错误、注册 email 重复，这两个问题似乎 client 都没法直接接收，都会让 axios 报错？ - 没关系，直接 try-catch 语句中处理
+
+路由这部分 手误写错两个地方查错好久：1、前端 fetchUserInfo 用 get，后端却注册成 post，导致连不通 2、登录后本来直接跳到 chat，但没设置 profile 就先设置，但是我把跳转到 profile 错写成跳转到 auth，结果形成了一次神奇的 chat-auth 无限循环 \
 还是得仔细呐！
 
-注意mongodb查询 findOne findById两个原生函数 \
-findOne({email: email})就是根据email去查询（这email得是unique属性）ES6简写允许当变量名和属性名相同时只写查询对象，所以可以简写成findOne({email}) \
-但findById(userId)直接传入一个字符串/ObjectId即可，写findById({userId})反而成了findById({userId: userId})，会让mongoose试图把{userId: "xxx"}转换为一个ObjectId，导致失败 —— js中函数参数有没有{}有区别呐，有{}就成了传入一个对象，没{}就只是传入一个值
+注意 mongodb 查询 findOne findById 两个原生函数 \
+findOne({email: email})就是根据 email 去查询（这 email 得是 unique 属性）ES6 简写允许当变量名和属性名相同时只写查询对象，所以可以简写成 findOne({email}) \
+但 findById(userId)直接传入一个字符串/ObjectId 即可，写 findById({userId})反而成了 findById({userId: userId})，会让 mongoose 试图把{userId: "xxx"}转换为一个 ObjectId，导致失败 —— js 中函数参数有没有{}有区别呐，有{}就成了传入一个对象，没{}就只是传入一个值
 
-这个maxAge时效的问题，缩小了但是jwt token一直是不变的，那不是没效果
+这个 maxAge 时效的问题，缩小了但是 jwt token 一直是不变的，那不是没效果

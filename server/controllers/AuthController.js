@@ -1,3 +1,4 @@
+import { request, response } from "express";
 import User from "../models/UserModel.js";
 import jwt from "jsonwebtoken";
 
@@ -106,6 +107,43 @@ export const getUserInfo = async (request, response, next) => {
     const userId = request.userId;
     // 注意这个userId是当时插入时mongodb生成的，所以能直接用mgdb原生findById查询
     const user = await User.findById(userId);
+
+    return response.status(200).json({
+      user: {
+        id: user.id,
+        email: user.email,
+        profileSetup: user.profileSetup,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        image: user.image,
+        color: user.color,
+      },
+    });
+  } catch (error) {
+    console.log({ error });
+    return response.status(500).send("Internal Server Error");
+  }
+};
+
+export const updateProfile = async (request, response, next) => {
+  try {
+    const userId = request.userId;
+    const { firstName, lastName, color } = request.body;
+    if (!firstName || !lastName || color === undefined) {
+      // 注意不能直接!color，因为可能是0
+      return response.status(400).send("firstName, lastName and color are required");
+    }
+
+    const user = await User.findByIdAndUpdate(
+      userId,
+      {
+        firstName,
+        lastName,
+        color,
+        profileSetup: true,
+      },
+      { new: true, runValidators: true }
+    );
 
     return response.status(200).json({
       user: {

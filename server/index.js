@@ -16,7 +16,8 @@ const databaseURL = process.env.DATABASE_URL;
 // 允许跨域请求 不拦截来自origin的methods请求
 app.use(
   cors({
-    origin: [process.env.ORIGIN],
+    // .env中直接ORIGIN="http://localhost:5173,http://localhost:5174"以逗号分隔
+    origin: process.env.ORIGIN.split(","),
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     credentials: true,
   })
