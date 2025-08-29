@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useAppStore } from "@/store";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -10,7 +10,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
-import { UPDATE_PROFILE } from "@/utils/constants";
+import {
+  UPDATE_PROFILE,
+  ADD_PROFILE_IMAGE,
+  REMOVE_PROFILE_IMAGE,
+  HOST,
+} from "@/utils/constants";
 
 function Profile() {
   const { userInfo, setUserInfo } = useAppStore();
@@ -20,13 +25,15 @@ function Profile() {
   const [image, setImage] = useState(null);
   const [hovered, setHovered] = useState(false); // 鼠标悬停在Avator上
   const [selectedColor, setSelectedColor] = useState(0);
+  const fileInputRef = useRef(null);
 
   // 如果设置过了，那重新回到profile界面的时候，先把firstName/lastName/image/color都填上，当然用户可以继续修改
-  useEffect(()=>{
+  useEffect(() => {
     if (userInfo.profileSetup) {
       setFirstName(userInfo.firstName);
       setLastName(userInfo.lastName);
-      setImage(userInfo.image);
+      // userInfo.image只是个server端地址 - 这样的话每次刷新页面都要访问次数据库
+      if (userInfo.image) setImage(`${HOST}/${userInfo.image}`);
       setSelectedColor(userInfo.color);
     }
   }, [userInfo]);
@@ -63,10 +70,66 @@ function Profile() {
     }
   };
 
+  const handleNavigate = () => {
+    if (userInfo.profileSetup) {
+      // 如果已经设置过，可以直接到chat界面
+      navigate("/chat");
+    } else {
+      toast.error("Please setup profile");
+    }
+  };
+
+  const handleFileInputClick = () => {
+    fileInputRef.current.click();
+  };
+
+  // 文件输入框中选中图片后，
+  const handleImageChange = async (event) => {
+    const file = event.target.files[0];
+
+    if (file) {
+      const formData = new FormData();
+      formData.append("profile-image", file);
+
+      // 上传图片到云端
+      const response = await apiClient.post(ADD_PROFILE_IMAGE, formData, {
+        withCredentials: true,
+      });
+      if (response.status === 200 && response.data.image) {
+        // 除image之外属性照旧
+        setUserInfo({ ...userInfo, image: response.data.image });
+        // 为什么这里不需要setImage(xxx)?
+        toast.success("Image updated successfully");
+      }
+    }
+  };
+
+  const handleDeleteImage = async (event) => {
+    event.stopPropagation();
+    const confirmed = confirm(
+      "Are you sure you want to delete your profile image?"
+    );
+    if (confirmed) {
+      try {
+        const response = await apiClient.delete(REMOVE_PROFILE_IMAGE, {
+          withCredentials: true,
+        });
+        if (response.status === 200) {
+          setUserInfo({ ...userInfo, image: null });
+          setImage(null);
+          toast.success("Image deleted successfully");
+        }
+      } catch (error) {
+        console.log(error);
+        toast.error("Failed to delete image");
+      }
+    }
+  };
+
   return (
     <div className="bg-[#1b1c24] h-[100vh] flex items-center justify-center flex-col gap-10">
       <div className="flex flex-col gap-10 w-[80vw] md:w-max">
-        <div>
+        <div onClick={handleNavigate}>
           <IoArrowBack className="text-4xl lg:text-6xl text-white/90 cursor-pointer" />
         </div>
         <div className="grid grid-cols-2">
@@ -96,8 +159,12 @@ function Profile() {
               )}
             </Avatar>
 
+            {/* 鼠标悬停时，显示删除或上传按钮 */}
             {hovered && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/50 ring-fuchsia-50 rounded-full">
+              <div
+                className="absolute inset-0 flex items-center justify-center bg-black/50 ring-fuchsia-50 rounded-full"
+                onClick={image ? handleDeleteImage : handleFileInputClick}
+              >
                 {image ? (
                   <FaTrash className="text-white text-3xl cursor-pointer" />
                 ) : (
@@ -105,6 +172,16 @@ function Profile() {
                 )}
               </div>
             )}
+
+            {/* 文件选择输入框 handleImageChange中处理切换图片逻辑 */}
+            <input
+              type="file"
+              ref={fileInputRef}
+              className="hidden"
+              onChange={handleImageChange}
+              name="profile-image"
+              accept=".png, .jpg, .jpeg, .svg, .webp"
+            />
           </div>
           <div className="flex min-w-32 md:min-w-64 flex-col gap-5 text-white items-center justify-center">
             {/* 三个输入框分别展示email/firstName/lastName */}

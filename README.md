@@ -47,7 +47,7 @@ const response = await apiClient.post(
 
 里面加个 package.json
 npm init --yes \
-npm i express dotenv cors cookie-parser mongoose bcrypt jsonwebtoken \
+npm i express dotenv cors cookie-parser mongoose bcrypt jsonwebtoken multer \
 之后还有一些细碎的小修改
 
 用 express 等搭建服务器的过程，让人感觉这套框架很成熟（毕竟流程比较固定，甚至很多业务都比较固定）
@@ -56,7 +56,9 @@ npm i express dotenv cors cookie-parser mongoose bcrypt jsonwebtoken \
 
 sonner 用于跳出弹窗，提示一些失败或成功消息，比如注册失败/成功
 
-客户端直接 npm run dev 运行，服务端 npx nodemon index.js 允许
+客户端直接 npm run dev 运行，服务端 npx nodemon index.js 允许修改后自动重启服务端
+
+静态资源托管
 
 ## 一些问题处理记录
 
@@ -75,3 +77,7 @@ findOne({email: email})就是根据 email 去查询（这 email 得是 unique �
 但 findById(userId)直接传入一个字符串/ObjectId 即可，写 findById({userId})反而成了 findById({userId: userId})，会让 mongoose 试图把{userId: "xxx"}转换为一个 ObjectId，导致失败 —— js 中函数参数有没有{}有区别呐，有{}就成了传入一个对象，没{}就只是传入一个值
 
 这个 maxAge 时效的问题，缩小了但是 jwt token 一直是不变的，那不是没效果
+
+
+## 一些更远的问题
+比如现在每个http请求基本都要访问下mongodb数据库，肯定不能接收，得有缓存 - 这个怎么做，有啥成熟框架 - 怎么加上缓存的？应该要用某种对业务代码影响较小的办法处理吧

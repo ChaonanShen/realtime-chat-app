@@ -23,6 +23,10 @@ app.use(
   })
 );
 
+// 静态资源托管 允许客户端通过指定的URL路径来访问服务器上某个文件夹里的静态文件
+// server会自动创建uploads/profiles文件夹
+app.use("/uploads/profiles", express.static("uploads/profiles"));
+
 // 自动解析请求头中的Cookie字段，转化为req.cookies对象
 app.use(cookieParser());
 

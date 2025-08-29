@@ -1,6 +1,7 @@
 import { request, response } from "express";
 import User from "../models/UserModel.js";
 import jwt from "jsonwebtoken";
+import { renameSync, unlinkSync } from "fs";
 
 const maxAge = 3 * 24 * 60 * 60 * 1000; // 3天(ms)
 
@@ -131,7 +132,9 @@ export const updateProfile = async (request, response, next) => {
     const { firstName, lastName, color } = request.body;
     if (!firstName || !lastName || color === undefined) {
       // 注意不能直接!color，因为可能是0
-      return response.status(400).send("firstName, lastName and color are required");
+      return response
+        .status(400)
+        .send("firstName, lastName and color are required");
     }
 
     const user = await User.findByIdAndUpdate(
@@ -156,6 +159,57 @@ export const updateProfile = async (request, response, next) => {
         color: user.color,
       },
     });
+  } catch (error) {
+    console.log({ error });
+    return response.status(500).send("Internal Server Error");
+  }
+};
+
+export const addProfileImage = async (request, response, next) => {
+  try {
+    const userId = request.userId;
+    const file = request.file;
+
+    if (!file) {
+      return response.status(400).send("Image file is required");
+    }
+
+    const date = Date.now();
+    let fileName = "uploads/profiles/" + date + "-" + file.originalname;
+    renameSync(request.file.path, fileName);
+
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      { image: fileName },
+      { new: true, runValidators: true }
+    );
+
+    return response.status(200).json({
+      image: updatedUser.image,
+    });
+  } catch (error) {
+    console.log({ error });
+    return response.status(500).send("Internal Server Error");
+  }
+};
+
+export const removeProfileImage = async (request, response, next) => {
+  try {
+    const userId = request.userId;
+    const user = await User.findById(userId); // 读取mongodb
+
+    if (!user) {
+      return response.status(404).send("User not found");
+    }
+
+    if (user.image) {
+      unlinkSync(user.image);
+    }
+
+    user.image = null;
+    await user.save(); // 保存回数据库
+
+    return response.status(200).send("Profile image removed successfully");
   } catch (error) {
     console.log({ error });
     return response.status(500).send("Internal Server Error");
