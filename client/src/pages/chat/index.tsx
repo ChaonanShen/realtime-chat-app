@@ -3,6 +3,10 @@ import React, { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import ChatContainer from "./chat-container";
+import ContactsContainer from "./contacts-container";
+import EmptyContainer from "./empty-chat-container";
+
 function Chat() {
   const { userInfo } = useAppStore();
   const navigate = useNavigate();
@@ -16,7 +20,13 @@ function Chat() {
     }
   }, [userInfo, navigate]);
 
-  return <div>Chat</div>;
+  return (
+    <div className="flex h-[100vh] text-white overflow-hidden">
+      <ContactsContainer />
+      <EmptyContainer />
+      <ChatContainer />
+    </div>
+  );
 }
 
 export default Chat;

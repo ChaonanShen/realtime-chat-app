@@ -7,7 +7,8 @@
 npm install react-router-dom \
 npm install axios \
 npm install zustand \
-npm install react-icons
+npm install react-icons \
+npm install react-lottie \
 
 建立 pages 目录，里面有 auth profile chat 分别代码登录认证、选头像、聊天界面，里面都有个 index.jsx 写页面
 
@@ -34,7 +35,8 @@ zustand 状态管理库，方便在各个组件、文件之间共享状态，比
 
 页面刷新的处理，甚至是需要给服务端发请求看看 jwt token 是否正确
 
-除了 signup/login 之外，其他请求都要加上 withCredentials，也即加上了jwt token让server端能认证身份
+除了 signup/login 之外，其他请求都要加上 withCredentials，也即加上了 jwt token 让 server 端能认证身份
+
 ```js
 const response = await apiClient.post(
   LOGIN_ROUTE,
@@ -78,6 +80,6 @@ findOne({email: email})就是根据 email 去查询（这 email 得是 unique �
 
 这个 maxAge 时效的问题，缩小了但是 jwt token 一直是不变的，那不是没效果
 
-
 ## 一些更远的问题
-比如现在每个http请求基本都要访问下mongodb数据库，肯定不能接收，得有缓存 - 这个怎么做，有啥成熟框架 - 怎么加上缓存的？应该要用某种对业务代码影响较小的办法处理吧
+
+比如现在每个 http 请求基本都要访问下 mongodb 数据库，肯定不能接收，得有缓存 - 这个怎么做，有啥成熟框架 - 怎么加上缓存的？应该要用某种对业务代码影响较小的办法处理吧
