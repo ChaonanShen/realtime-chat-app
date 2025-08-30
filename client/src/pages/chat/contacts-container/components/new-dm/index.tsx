@@ -26,10 +26,12 @@ import { useAppStore } from "@/store";
 
 // 处理新的direct messages
 const NewDM = () => {
+  const [searchText, setSearchText] = useState("");
   const [openNewContactModal, setOpenNewContactModal] = useState(false);
   const [searchedContacts, setSearchedContacts] = useState([]);
   const { setSelectedChatData, setSelectedChatType } = useAppStore();
 
+  // TODO: 有个奇怪问题，为啥searchTerm不能用searchText替代？我觉得就是同一个东西，但是替换了就会有问题
   const searchContacts = async (searchTerm) => {
     try {
       if (searchTerm.length > 0) {
@@ -84,52 +86,61 @@ const NewDM = () => {
             <Input
               placeholder="Search Contacts"
               className="rounded-lg p-6 bg-[#2c2e3b] border-none"
-              onChange={(e) => searchContacts(e.target.value)}
+              onChange={(e) => {
+                setSearchText(e.target.value);
+                searchContacts(e.target.value);
+              }}
+              value={searchText} // controlled input
             />
           </div>
-          <ScrollArea className="h-[250px]">
-            <div className="flex flex-col gap-5">
-              {searchedContacts.map((contact, index) => (
-                <div
-                  key={index}
-                  className="flex gap-3 items-center cursor-pointer"
-                  onClick={() => selectNewContact(contact)}
-                >
-                  <div className="w-12 h-12 relative">
-                    {/* searchedContext的展示就跟之前Profile的展示一样，image/firstName/lastName */}
-                    {/* TODO: 这里最好在抽象出一个组件来，已经有好几个组件都是直接复制了 - 总归就是有头像显示头像，没头像显示首字符 */}
-                    <Avatar className="h-12 w-12 rounded-full overflow-hidden">
-                      {contact.image ? (
-                        <AvatarImage
-                          src={`${HOST}/${contact.image}`} // image就是图像数据，直接传入
-                          alt="profile"
-                          className="object-cover w-full h-full bg-black"
-                        />
-                      ) : (
-                        <div
-                          className={`uppercase h-12 w-12 text-lg border-[1px] flex items-center justify-center rounded-full ${getColor(
-                            contact.color
-                          )}`}
-                        >
-                          {contact.firstName
-                            ? contact.firstName.split("").shift()
-                            : contact.email.split("").shift()}
-                        </div>
-                      )}
-                    </Avatar>
+          {searchedContacts.length > 0 && (
+            <ScrollArea className="h-[250px]">
+              <div className="flex flex-col gap-5">
+                {searchedContacts.map((contact, index) => (
+                  <div
+                    key={index}
+                    className="flex gap-3 items-center cursor-pointer"
+                    onClick={() => {
+                      selectNewContact(contact);
+                      setSearchText(""); // 选中某个contact时，不光关闭搜索面板，也清除搜索输入框中文字（原本如果不选择，即使关闭搜索面板打开后文字、contacts依然在）
+                    }}
+                  >
+                    <div className="w-12 h-12 relative">
+                      {/* searchedContext的展示就跟之前Profile的展示一样，image/firstName/lastName */}
+                      {/* TODO: 这里最好在抽象出一个组件来，已经有好几个组件都是直接复制了 - 总归就是有头像显示头像，没头像显示首字符 */}
+                      <Avatar className="h-12 w-12 rounded-full overflow-hidden">
+                        {contact.image ? (
+                          <AvatarImage
+                            src={`${HOST}/${contact.image}`} // image就是图像数据，直接传入
+                            alt="profile"
+                            className="object-cover w-full h-full bg-black"
+                          />
+                        ) : (
+                          <div
+                            className={`uppercase h-12 w-12 text-lg border-[1px] flex items-center justify-center rounded-full ${getColor(
+                              contact.color
+                            )}`}
+                          >
+                            {contact.firstName
+                              ? contact.firstName.split("").shift()
+                              : contact.email.split("").shift()}
+                          </div>
+                        )}
+                      </Avatar>
+                    </div>
+                    <div className="flex flex-col">
+                      {contact.profileSetup
+                        ? `${contact.firstName} ${contact.lastName} ${contact.email}`
+                        : `${contact.email}`}
+                    </div>
                   </div>
-                  <div className="flex flex-col">
-                    {contact.profileSetup
-                      ? `${contact.firstName} ${contact.lastName} ${contact.email}`
-                      : `${contact.email}`}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </ScrollArea>
+                ))}
+              </div>
+            </ScrollArea>
+          )}
           {/* 如果没有待搜索项，就像empty-chat那样展示一个图样 */}
           {searchedContacts.length <= 0 && (
-            <div className="flex-1 md:bg-[#1c1d25] md:flex mt-5 flex-col justify-center items-center duration-1000 transition-all">
+            <div className="flex-1 md:flex mt-5 md:mt-0 flex-col justify-center items-center duration-1000 transition-all">
               <Lottie
                 isClickToPauseDisabled={true}
                 height={120}
