@@ -4,7 +4,7 @@ import Chat from "./pages/chat";
 import Profile from "./pages/profile";
 import { useAppStore } from "@/store";
 import { apiClient } from "./lib/api-client";
-import { GET_USER_INFO } from "./utils/constants";
+import { GET_USER_INFO_ROUTE } from "./utils/constants";
 import { useEffect, useState } from "react";
 
 /*
@@ -36,7 +36,7 @@ function App() {
   useEffect(() => {
     const fetchUserInfo = async () => {
       try {
-        const response = await apiClient.get(GET_USER_INFO, {
+        const response = await apiClient.get(GET_USER_INFO_ROUTE, {
           withCredentials: true,
         });
 

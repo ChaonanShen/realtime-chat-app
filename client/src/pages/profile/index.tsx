@@ -11,9 +11,9 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
 import {
-  UPDATE_PROFILE,
-  ADD_PROFILE_IMAGE,
-  REMOVE_PROFILE_IMAGE,
+  UPDATE_PROFILE_ROUTE,
+  ADD_PROFILE_IMAGE_ROUTE,
+  REMOVE_PROFILE_IMAGE_ROUTE,
   HOST,
 } from "@/utils/constants";
 
@@ -26,6 +26,10 @@ function Profile() {
   const [hovered, setHovered] = useState(false); // 鼠标悬停在Avator上
   const [selectedColor, setSelectedColor] = useState(0);
   const fileInputRef = useRef(null);
+
+  /**
+   * 关于image和userInfo.image，目前认为前者是图像数据，后者是地址
+   */
 
   // 如果设置过了，那重新回到profile界面的时候，先把firstName/lastName/image/color都填上，当然用户可以继续修改
   useEffect(() => {
@@ -54,7 +58,7 @@ function Profile() {
     if (validateProfile()) {
       try {
         const response = await apiClient.post(
-          UPDATE_PROFILE,
+          UPDATE_PROFILE_ROUTE,
           { firstName, lastName, color: selectedColor },
           { withCredentials: true }
         );
@@ -92,13 +96,13 @@ function Profile() {
       formData.append("profile-image", file);
 
       // 上传图片到云端
-      const response = await apiClient.post(ADD_PROFILE_IMAGE, formData, {
+      const response = await apiClient.post(ADD_PROFILE_IMAGE_ROUTE, formData, {
         withCredentials: true,
       });
       if (response.status === 200 && response.data.image) {
         // 除image之外属性照旧
         setUserInfo({ ...userInfo, image: response.data.image });
-        // 为什么这里不需要setImage(xxx)?
+        // 为什么这里不需要setImage(xxx)? - 因为useEffect中userInfo更新，自动更新image
         toast.success("Image updated successfully");
       }
     }
@@ -111,7 +115,7 @@ function Profile() {
     );
     if (confirmed) {
       try {
-        const response = await apiClient.delete(REMOVE_PROFILE_IMAGE, {
+        const response = await apiClient.delete(REMOVE_PROFILE_IMAGE_ROUTE, {
           withCredentials: true,
         });
         if (response.status === 200) {
@@ -142,7 +146,7 @@ function Profile() {
             <Avatar className="h-32 w-32 md:w-48 md:h-48 rounded-full overflow-hidden">
               {image ? (
                 <AvatarImage
-                  src={image}
+                  src={image} // image就是图像数据，直接传入
                   alt="profile"
                   className="object-cover w-full h-full bg-black"
                 />

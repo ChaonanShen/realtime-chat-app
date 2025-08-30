@@ -9,6 +9,7 @@ npm install axios \
 npm install zustand \
 npm install react-icons \
 npm install react-lottie \
+npm install emoji-picker-react -- 表情包 \
 
 建立 pages 目录，里面有 auth profile chat 分别代码登录认证、选头像、聊天界面，里面都有个 index.jsx 写页面
 
@@ -23,6 +24,7 @@ npx shadcn@latest add tabs -- 像是创建个菜单\
 npx shadcn@latest add input \
 npx shadcn@latest add sonner -- 跳出一个弹窗 \
 npx shadcn@latest add avatar \
+npx shadcn@latest add tooltip \
 记得都要导入！
 
 Tabs 是点一下切换内容的，比如 Login 和 Signup 切换下界面，不是那种 Button，Button 是处理点击事件 - Tabs 似乎就是不同的菜单
@@ -36,7 +38,6 @@ zustand 状态管理库，方便在各个组件、文件之间共享状态，比
 页面刷新的处理，甚至是需要给服务端发请求看看 jwt token 是否正确
 
 除了 signup/login 之外，其他请求都要加上 withCredentials，也即加上了 jwt token 让 server 端能认证身份
-
 ```js
 const response = await apiClient.post(
   LOGIN_ROUTE,
@@ -44,6 +45,11 @@ const response = await apiClient.post(
   { withCredentials: true }
 );
 ```
+
+
+聊天界面 \
+两大部分，左边状态栏、右边消息界面 \
+消息界面中主要三部分，chat-header是顶部显示会话上下文信息和常用操作 message-bar是底部输入框 中间就是消息展示区域message-container
 
 ### server 端基本搭建
 
@@ -79,6 +85,11 @@ findOne({email: email})就是根据 email 去查询（这 email 得是 unique �
 但 findById(userId)直接传入一个字符串/ObjectId 即可，写 findById({userId})反而成了 findById({userId: userId})，会让 mongoose 试图把{userId: "xxx"}转换为一个 ObjectId，导致失败 —— js 中函数参数有没有{}有区别呐，有{}就成了传入一个对象，没{}就只是传入一个值
 
 这个 maxAge 时效的问题，缩小了但是 jwt token 一直是不变的，那不是没效果
+
+现在测试的几个问题：\
+似乎logout后就不能登录了？？ - 似乎是两个老账号有这个问题，新账号没这么问题，准确说是加入logout前登录并设置profile的账号会出问题 - 原作者似乎也有这问题，他注册了个新账号就不管了，或许我也把旧帐号删除就好了 \
+似乎第一次登录账号，在profile中选择图片后不能立刻显示 - 这个问题似乎是profileSetup逻辑问题，只要先修改好firstName/lastName，云端profileSetup才为true，这样上传图像才能本地显示 \
+在chrome上login居然没有显示密码按钮，但是edge上有 - edge上也是偶尔有偶尔无
 
 ## 一些更远的问题
 
