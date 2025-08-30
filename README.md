@@ -58,7 +58,8 @@ const response = await apiClient.post(
 contact-container在server端的route/controller专门设置个新文件
 
 contact-container的direct message部分 \
-    先设置个search contact功能，能够访问到firstName/lastName或者email中包含搜索字段的联系人 - server端就是在mongodb中进行regex匹配查找
+    先设置个search contact功能，能够访问到firstName/lastName或者email中包含搜索字段的联系人 - server端就是在mongodb中进行regex匹配查找 \
+    找到的所有用户按列表展示 （复用之前profile中Avatar设置，显示头像/名字等信息 - 这个多次复用的组件应该拿出来）
 
 ### server 端基本搭建
 

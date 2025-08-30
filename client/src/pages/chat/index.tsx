@@ -8,7 +8,7 @@ import ContactsContainer from "./contacts-container";
 import EmptyContainer from "./empty-chat-container";
 
 function Chat() {
-  const { userInfo } = useAppStore();
+  const { userInfo, selectedChatType } = useAppStore();
   const navigate = useNavigate();
   useEffect(() => {
     if (!userInfo) {
@@ -23,8 +23,7 @@ function Chat() {
   return (
     <div className="flex h-[100vh] text-white overflow-hidden">
       <ContactsContainer />
-      {/* <EmptyContainer /> */}
-      <ChatContainer />
+      {!!selectedChatType ? <ChatContainer /> : <EmptyContainer />}
     </div>
   );
 }

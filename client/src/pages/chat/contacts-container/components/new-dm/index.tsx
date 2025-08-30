@@ -22,11 +22,13 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { HOST } from "@/utils/constants";
 import { getColor } from "@/lib/utils";
+import { useAppStore } from "@/store";
 
 // 处理新的direct messages
 const NewDM = () => {
   const [openNewContactModal, setOpenNewContactModal] = useState(false);
   const [searchedContacts, setSearchedContacts] = useState([]);
+  const { setSelectedChatData, setSelectedChatType } = useAppStore();
 
   const searchContacts = async (searchTerm) => {
     try {
@@ -47,6 +49,14 @@ const NewDM = () => {
       console.log({ error });
       toast.error("Failed to search contacts");
     }
+  };
+
+  // 点击contact，就打开与该contact的面板
+  const selectNewContact = (contact) => {
+    setOpenNewContactModal(false);
+    setSelectedChatType("contact");
+    setSelectedChatData(contact);
+    setSearchedContacts([]);
   };
 
   return (
@@ -83,6 +93,7 @@ const NewDM = () => {
                 <div
                   key={index}
                   className="flex gap-3 items-center cursor-pointer"
+                  onClick={() => selectNewContact(contact)}
                 >
                   <div className="w-12 h-12 relative">
                     {/* searchedContext的展示就跟之前Profile的展示一样，image/firstName/lastName */}
