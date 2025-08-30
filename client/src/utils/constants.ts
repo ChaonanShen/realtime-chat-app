@@ -1,5 +1,6 @@
 export const HOST = import.meta.env.VITE_SERVER_URL || "http://localhost:8747";
 
+// 对应server端app.use("/api/auth", authRoutes)
 export const AUTH_ROUTES = "api/auth";
 
 export const SIGNUP_ROUTE = `${AUTH_ROUTES}/signup`;
@@ -9,3 +10,8 @@ export const UPDATE_PROFILE_ROUTE = `${AUTH_ROUTES}/update-profile`;
 export const ADD_PROFILE_IMAGE_ROUTE = `${AUTH_ROUTES}/add-profile-image`;
 export const REMOVE_PROFILE_IMAGE_ROUTE = `${AUTH_ROUTES}/remove-profile-image`;
 export const LOGOUT_ROUTE = `${AUTH_ROUTES}/logout`;
+
+// 对应server端app.use("/api/contacts", contactRoutes)
+export const CONTACT_ROUTES = "api/contacts";
+
+export const SEARCH_CONTACTS_ROUTE = `${CONTACT_ROUTES}/search`;

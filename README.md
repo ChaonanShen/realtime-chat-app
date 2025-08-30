@@ -25,6 +25,8 @@ npx shadcn@latest add input \
 npx shadcn@latest add sonner -- 跳出一个弹窗 \
 npx shadcn@latest add avatar \
 npx shadcn@latest add tooltip \
+npx shadcn@latest add dialog \
+npx shadcn@latest add scroll-area \
 记得都要导入！
 
 Tabs 是点一下切换内容的，比如 Login 和 Signup 切换下界面，不是那种 Button，Button 是处理点击事件 - Tabs 似乎就是不同的菜单
@@ -48,8 +50,15 @@ const response = await apiClient.post(
 
 
 聊天界面 \
-两大部分，左边状态栏、右边消息界面 \
+两大部分，左边联系人列表contact-container、右边消息界面chat-container \
 消息界面中主要三部分，chat-header是顶部显示会话上下文信息和常用操作 message-bar是底部输入框 中间就是消息展示区域message-container
+
+联系人列表contact-container最上边是logo，最下边是profile和edit profile/logout两个button
+
+contact-container在server端的route/controller专门设置个新文件
+
+contact-container的direct message部分 \
+    先设置个search contact功能，能够访问到firstName/lastName或者email中包含搜索字段的联系人 - server端就是在mongodb中进行regex匹配查找
 
 ### server 端基本搭建
 

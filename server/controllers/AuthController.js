@@ -69,14 +69,13 @@ export const login = async (request, response, next) => {
 
     // 其实是findOne({email: email})   ES6简写允许当变量名和属性名相同时只写查询对象
     const user = await User.findOne({ email });
-    console.log(request.body);
-    console.log(user);
+
     if (!user) {
       return response.status(404).send("User not found");
     }
 
     const isMatch = await user.comparePassword(password);
-    console.log(isMatch);
+
     if (!isMatch) {
       return response.status(401).send("Incorrect password");
     }
