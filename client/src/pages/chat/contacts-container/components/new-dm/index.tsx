@@ -55,6 +55,7 @@ const NewDM = () => {
 
   // 点击contact，就打开与该contact的面板
   const selectNewContact = (contact) => {
+    // console.log({ contact });
     setOpenNewContactModal(false);
     setSelectedChatType("contact");
     setSelectedChatData(contact);
@@ -101,7 +102,7 @@ const NewDM = () => {
                     key={index}
                     className="flex gap-3 items-center cursor-pointer"
                     onClick={() => {
-                      selectNewContact(contact);
+                      selectNewContact(contact); // 这个contact表示某个人/某个群组的信息(profile，也就是firstName/lastName/email这些)
                       setSearchText(""); // 选中某个contact时，不光关闭搜索面板，也清除搜索输入框中文字（原本如果不选择，即使关闭搜索面板打开后文字、contacts依然在）
                     }}
                   >

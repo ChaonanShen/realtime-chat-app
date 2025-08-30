@@ -1,5 +1,5 @@
 import { useAppStore } from "@/store";
-import { Avatar, AvatarImage } from "@radix-ui/react-avatar";
+import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { getColor } from "@/lib/utils";
 import { HOST } from "@/utils/constants";
 import {
