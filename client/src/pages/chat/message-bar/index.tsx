@@ -59,7 +59,8 @@ const MessageBar = () => {
           placeholder="Enter Message"
           value={message} // controlled input
           onChange={(e) => setMessage(e.target.value)}
-          onKeyDown={(e) => { // 按下enter也直接发送消息
+          onKeyDown={(e) => {
+            // 按下enter也直接发送消息
             if (e.key === "Enter") {
               handleSendMessage();
             }

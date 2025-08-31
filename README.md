@@ -11,6 +11,7 @@ npm install react-icons \
 npm install react-lottie \
 npm install emoji-picker-react -- 表情包 \
 npm install socket.io-client \
+npm install moment \
 
 建立 pages 目录，里面有 auth profile chat 分别代码登录认证、选头像、聊天界面，里面都有个 index.jsx 写页面
 
@@ -37,12 +38,13 @@ Tabs 是点一下切换内容的，比如 Login 和 Signup 切换下界面，不
 注册 登录逻辑梳理
 
 zustand 状态管理库，方便在各个组件、文件之间共享状态 \
-  共享用户登录信息 userInfo \
-  与某人/某群组消息记录 
+ 共享用户登录信息 userInfo \
+ 与某人/某群组消息记录
 
 页面刷新的处理，甚至是需要给服务端发请求看看 jwt token 是否正确
 
 除了 signup/login 之外，其他请求都要加上 withCredentials，也即加上了 jwt token 让 server 端能认证身份
+
 ```js
 const response = await apiClient.post(
   LOGIN_ROUTE,
@@ -51,18 +53,17 @@ const response = await apiClient.post(
 );
 ```
 
-
 聊天界面 \
-两大部分，左边联系人列表contact-container、右边消息界面chat-container \
-消息界面中主要三部分，chat-header是顶部显示会话上下文信息和常用操作 message-bar是底部输入框 中间就是消息展示区域message-container
+两大部分，左边联系人列表 contact-container、右边消息界面 chat-container \
+消息界面中主要三部分，chat-header 是顶部显示会话上下文信息和常用操作 message-bar 是底部输入框 中间就是消息展示区域 message-container
 
-联系人列表contact-container最上边是logo，最下边是profile和edit profile/logout两个button
+联系人列表 contact-container 最上边是 logo，最下边是 profile 和 edit profile/logout 两个 button
 
-contact-container在server端的route/controller专门设置个新文件
+contact-container 在 server 端的 route/controller 专门设置个新文件
 
-contact-container的direct message部分 \
-    先设置个search contact功能，能够访问到firstName/lastName或者email中包含搜索字段的联系人 - server端就是在mongodb中进行regex匹配查找 \
-    找到的所有用户按列表展示 （复用之前profile中Avatar设置，显示头像/名字等信息 - 这个多次复用的组件应该拿出来）
+contact-container 的 direct message 部分 \
+ 先设置个 search contact 功能，能够访问到 firstName/lastName 或者 email 中包含搜索字段的联系人 - server 端就是在 mongodb 中进行 regex 匹配查找 \
+ 找到的所有用户按列表展示 （复用之前 profile 中 Avatar 设置，显示头像/名字等信息 - 这个多次复用的组件应该拿出来）
 
 ### server 端基本搭建
 
@@ -82,8 +83,8 @@ sonner 用于跳出弹窗，提示一些失败或成功消息，比如注册失�
 静态资源托管
 
 处理聊天消息传递 - socket.io
-之前的用户登录、编辑profile、选择聊天用户等都是离散的、非连续的、单向半双工的请求-响应模式（只能客户端主动发起，较低频）\
-但实时消息传递里时效性和效率很重要，并且需要服务器主动向客户端发送消息 —— 需要socket.io这种持久连接方式（优先尝试websocket，不支持则自动降级为http长轮询），还有心跳机制检测连接状态、支持自动重连
+之前的用户登录、编辑 profile、选择聊天用户等都是离散的、非连续的、单向半双工的请求-响应模式（只能客户端主动发起，较低频）\
+但实时消息传递里时效性和效率很重要，并且需要服务器主动向客户端发送消息 —— 需要 socket.io 这种持久连接方式（优先尝试 websocket，不支持则自动降级为 http 长轮询），还有心跳机制检测连接状态、支持自动重连
 
 ## 一些问题处理记录
 
@@ -104,13 +105,12 @@ findOne({email: email})就是根据 email 去查询（这 email 得是 unique �
 这个 maxAge 时效的问题，缩小了但是 jwt token 一直是不变的，那不是没效果
 
 现在测试的几个问题：\
-似乎logout后就不能登录了？？ - 似乎是两个老账号有这个问题，新账号没这么问题，准确说是加入logout前登录并设置profile的账号会出问题 - 原作者似乎也有这问题，他注册了个新账号就不管了，或许我也把旧帐号删除就好了 \
-似乎第一次登录账号，在profile中选择图片后不能立刻显示 - 这个问题似乎是profileSetup逻辑问题，只要先修改好firstName/lastName，云端profileSetup才为true，这样上传图像才能本地显示 \
-在chrome上login居然没有显示密码按钮，但是edge上有 - edge上也是偶尔有偶尔无
+似乎 logout 后就不能登录了？？ - 似乎是两个老账号有这个问题，新账号没这么问题，准确说是加入 logout 前登录并设置 profile 的账号会出问题 - 原作者似乎也有这问题，他注册了个新账号就不管了，或许我也把旧帐号删除就好了 \
+似乎第一次登录账号，在 profile 中选择图片后不能立刻显示 - 这个问题似乎是 profileSetup 逻辑问题，只要先修改好 firstName/lastName，云端 profileSetup 才为 true，这样上传图像才能本地显示 \
+在 chrome 上 login 居然没有显示密码按钮，但是 edge 上有 - edge 上也是偶尔有偶尔无
 
 ## 一些更远的问题
 
 比如现在每个 http 请求基本都要访问下 mongodb 数据库，肯定不能接收，得有缓存 - 这个怎么做，有啥成熟框架 - 怎么加上缓存的？应该要用某种对业务代码影响较小的办法处理吧
-
 
 ![alt text](features.png)
