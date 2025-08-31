@@ -10,6 +10,7 @@ npm install zustand \
 npm install react-icons \
 npm install react-lottie \
 npm install emoji-picker-react -- 表情包 \
+npm install socket.io-client \
 
 建立 pages 目录，里面有 auth profile chat 分别代码登录认证、选头像、聊天界面，里面都有个 index.jsx 写页面
 
@@ -67,7 +68,7 @@ contact-container的direct message部分 \
 
 里面加个 package.json
 npm init --yes \
-npm i express dotenv cors cookie-parser mongoose bcrypt jsonwebtoken multer \
+npm i express dotenv cors cookie-parser mongoose bcrypt jsonwebtoken multer socket.io \
 之后还有一些细碎的小修改
 
 用 express 等搭建服务器的过程，让人感觉这套框架很成熟（毕竟流程比较固定，甚至很多业务都比较固定）
@@ -79,6 +80,10 @@ sonner 用于跳出弹窗，提示一些失败或成功消息，比如注册失�
 客户端直接 npm run dev 运行，服务端 npx nodemon index.js 允许修改后自动重启服务端
 
 静态资源托管
+
+处理聊天消息传递 - socket.io
+之前的用户登录、编辑profile、选择聊天用户等都是离散的、非连续的、单向半双工的请求-响应模式（只能客户端主动发起，较低频）\
+但实时消息传递里时效性和效率很重要，并且需要服务器主动向客户端发送消息 —— 需要socket.io这种持久连接方式（优先尝试websocket，不支持则自动降级为http长轮询），还有心跳机制检测连接状态、支持自动重连
 
 ## 一些问题处理记录
 
