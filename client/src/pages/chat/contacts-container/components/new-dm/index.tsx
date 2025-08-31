@@ -114,7 +114,7 @@ const NewDM = () => {
                           <AvatarImage
                             src={`${HOST}/${contact.image}`} // image就是图像数据，直接传入
                             alt="profile"
-                            className="object-cover w-full h-full bg-black"
+                            className="object-cover w-full h-full bg-black rounded-full"
                           />
                         ) : (
                           <div

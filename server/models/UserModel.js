@@ -50,6 +50,6 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
 };
 
 // 按照userSchema生成mongodb的collection （mongodb的collection就类似SQL的table）
-const User = mongoose.model("Users", userSchema);
+const User = mongoose.model("User", userSchema);
 
 export default User;
