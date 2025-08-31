@@ -46,7 +46,7 @@ const MessageBar = () => {
         fileUrl: undefined,
       });
 
-      // setMessage("");
+      setMessage(""); // 发送消息后消息框清空
     }
   };
 
@@ -59,6 +59,11 @@ const MessageBar = () => {
           placeholder="Enter Message"
           value={message} // controlled input
           onChange={(e) => setMessage(e.target.value)}
+          onKeyDown={(e) => { // 按下enter也直接发送消息
+            if (e.key === "Enter") {
+              handleSendMessage();
+            }
+          }}
         ></input>
         <button className="text-neutral-500 focus:border-none focus:outline-none focus:text-white duration-300 transition-all">
           <GrAttachment className="text-2xl" />
