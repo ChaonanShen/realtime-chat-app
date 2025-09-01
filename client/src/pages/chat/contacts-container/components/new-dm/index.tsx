@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import Lottie from "react-lottie";
 import { animationDefaultOptions } from "@/lib/utils";
 import { apiClient } from "@/lib/api-client";
-import { SEARCH_CONTACTS_ROUTE } from "@/utils/constants";
+import { GET_MESSAGES_ROUTE, SEARCH_CONTACTS_ROUTE } from "@/utils/constants";
 import { toast } from "sonner";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
@@ -29,7 +29,12 @@ const NewDM = () => {
   const [searchText, setSearchText] = useState("");
   const [openNewContactModal, setOpenNewContactModal] = useState(false);
   const [searchedContacts, setSearchedContacts] = useState([]);
-  const { setSelectedChatData, setSelectedChatType } = useAppStore();
+  const {
+    userInfo,
+    setSelectedChatData,
+    setSelectedChatType,
+    setSelectedChatMessages,
+  } = useAppStore();
 
   // TODO: 有个奇怪问题，为啥searchTerm不能用searchText替代？我觉得就是同一个东西，但是替换了就会有问题
   const searchContacts = async (searchTerm) => {
@@ -53,12 +58,34 @@ const NewDM = () => {
     }
   };
 
+  // 传入对方id
+  const getMessage = async (id) => {
+    try {
+      const response = await apiClient.get(GET_MESSAGES_ROUTE, {
+        withCredentials: true,
+        params: { id: id },
+      });
+
+      if (response.status === 200 && response.data.messages) {
+        setSelectedChatMessages(response.data.messages);
+      }
+    } catch (error) {
+      console.log({ error });
+      toast.error("Failed to get messages");
+    }
+  };
+
   // 点击contact，就打开与该contact的面板
+  // 并且获取已有消息列表
   const selectNewContact = (contact) => {
     // console.log({ contact });
     setOpenNewContactModal(false);
     setSelectedChatType("contact");
     setSelectedChatData(contact);
+    // 获得messages
+    console.log(contact);
+    getMessage(contact._id);
+
     setSearchedContacts([]);
   };
 

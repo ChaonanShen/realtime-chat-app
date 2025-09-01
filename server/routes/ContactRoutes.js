@@ -1,4 +1,4 @@
-import { request, Router } from "express";
+import { Router } from "express";
 import { verifyToken } from "../middlewares/AuthMiddleware.js";
 import { searchContacts } from "../controllers/ContactController.js";
 

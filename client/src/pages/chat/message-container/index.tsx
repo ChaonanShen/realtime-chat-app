@@ -2,6 +2,12 @@ import { useAppStore } from "@/store";
 import { useEffect, useRef } from "react";
 import moment from "moment";
 
+/*
+  业务逻辑：
+    new-dm中获取contact以及相关消息(存储在useAppStore中)
+    这里取出消息渲染
+*/
+
 const MessageContainer = () => {
   const scrollRef = useRef();
   const { selectedChatType, selectedChatData, selectedChatMessages, userInfo } =

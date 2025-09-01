@@ -86,6 +86,42 @@ sonner 用于跳出弹窗，提示一些失败或成功消息，比如注册失�
 之前的用户登录、编辑 profile、选择聊天用户等都是离散的、非连续的、单向半双工的请求-响应模式（只能客户端主动发起，较低频）\
 但实时消息传递里时效性和效率很重要，并且需要服务器主动向客户端发送消息 —— 需要 socket.io 这种持久连接方式（优先尝试 websocket，不支持则自动降级为 http 长轮询），还有心跳机制检测连接状态、支持自动重连
 
+存储所有消息的表 Message(sender(id), recipient(id), msgType(text or file), content/fileUrl, timestamp)
+
+如果双方用户都在线，服务端直接传送，客户端解析并展示消息 \
+用户刚打开跟某个好友的面板，先在服务端检索得到双方所有历史消息并展示(这步一个 http 请求实现，实时消息用 socket.io)
+
+### 一些库的是用
+
+axios 库 http 请求
+```js
+const apiClient = axios.create({ baseURL: HOST })
+
+
+// ---------- 客户端get请求 ----------
+const response = await apiClient.get(GET_MESSAGES_ROUTE, {
+        withCredentials: true,
+        params: { id: id },
+      });
+// 服务端处理get请求
+const messagesRoutes = Router();
+messagesRoutes.get("/get-messages", verifyToken, getMessages);
+/*
+const getMessages = async (request, response, next)中，通过request.query.id获取参数
+*/
+
+// ---------- 客户端post请求 ----------
+const response = await apiClient.post(
+          UPDATE_PROFILE_ROUTE,
+          { firstName, lastName, color: selectedColor },
+          { withCredentials: true }
+        );
+// 服务端处理post请求
+/*
+const updateProfile = async (request, response, next)中，通过request.body.color获取参数
+*/
+```
+
 ## 一些问题处理记录
 
 最开始 auth 页面显示出了很大问题，后来发现其实都是细微语法问题，比如 className 写成 clasName，比如 Tabs 类导入方式不正确 \
@@ -103,6 +139,8 @@ findOne({email: email})就是根据 email 去查询（这 email 得是 unique �
 但 findById(userId)直接传入一个字符串/ObjectId 即可，写 findById({userId})反而成了 findById({userId: userId})，会让 mongoose 试图把{userId: "xxx"}转换为一个 ObjectId，导致失败 —— js 中函数参数有没有{}有区别呐，有{}就成了传入一个对象，没{}就只是传入一个值
 
 这个 maxAge 时效的问题，缩小了但是 jwt token 一直是不变的，那不是没效果
+
+有个重大信息泄露问题：退出聊天后，换一个人登录，发现上一个聊天面板还在！所以要退出后自动关闭聊天面板，或者登录后自动把面板换成空的 - 是什么引起的，登录后useAppStore里的内容不应该都是空的吗
 
 现在测试的几个问题：\
 似乎 logout 后就不能登录了？？ - 似乎是两个老账号有这个问题，新账号没这么问题，准确说是加入 logout 前登录并设置 profile 的账号会出问题 - 原作者似乎也有这问题，他注册了个新账号就不管了，或许我也把旧帐号删除就好了 \
