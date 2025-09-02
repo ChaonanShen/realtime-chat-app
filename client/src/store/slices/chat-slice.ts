@@ -3,10 +3,16 @@ export const createChatSlice = (set, get) => ({
   selectedChatType: undefined, // contact or channel
   selectedChatData: undefined, // 好友（或群组）profile信息
   selectedChatMessages: [], // 我和好友（或群组）之间的消息列表
-  
+
   // DM中最近收发过消息的联系人
   directMessagesContacts: [], // 联系人列表
-  
+
+  // 在上传/下载的前后修改 - 用于控制上传下载进度的显示
+  isUploading: false,
+  isDownloading: false,
+  fileUploadProgress: 0,
+  fileDownloadProgress: 0,
+
   setSelectedChatType: (selectedChatType) => set({ selectedChatType }),
   setSelectedChatData: (selectedChatData) => set({ selectedChatData }),
   setSelectedChatMessages: (selectedChatMessages) =>
@@ -14,7 +20,13 @@ export const createChatSlice = (set, get) => ({
 
   setDirectMessagesContacts: (directMessagesContacts) =>
     set({ directMessagesContacts }),
-  
+
+  setIsUploading: (isUploading) => set({ isUploading }),
+  setIsDownloading: (isDownloading) => set({ isDownloading }),
+  setFileUploadProgress: (fileUploadProgress) => set({ fileUploadProgress }),
+  setFileDownloadProgress: (fileDownloadProgress) =>
+    set({ fileDownloadProgress }),
+
   closeChat: () =>
     set({
       selectedChatType: undefined,

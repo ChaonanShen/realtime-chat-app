@@ -20,6 +20,9 @@ const MessageContainer = () => {
     selectedChatData,
     selectedChatMessages,
     setSelectedChatMessages,
+
+    setIsDownloading,
+    setFileDownloadProgress,
   } = useAppStore();
 
   // 专门用两个变量来控制图像的放大显示 并且直接在最上层显示，所以在message-container顶层加上个showImage && {一张图片+两个按钮}
@@ -67,9 +70,17 @@ const MessageContainer = () => {
 
   // 封装的真好，这些基本的操作都直接有接口调用
   const downloadFile = async (url) => {
+    setIsDownloading(true);
+    setFileDownloadProgress(0);
     const response = await apiClient.get(`${HOST}/${url}`, {
       responseType: "blob",
+      onDownloadProgress: (progressEvent) => {
+        const { loaded, total } = progressEvent;
+        const percentCompleted = Math.round((100 * loaded) / total);
+        setFileDownloadProgress(percentCompleted);
+      },
     });
+
     const urlBlob = window.URL.createObjectURL(new Blob([response.data]));
     const link = document.createElement("a");
     link.href = urlBlob;
@@ -78,6 +89,9 @@ const MessageContainer = () => {
     link.click();
     link.remove();
     window.URL.revokeObjectURL(urlBlob);
+
+    setIsDownloading(false);
+    setFileDownloadProgress(0);
   };
 
   const renderMessages = () => {

@@ -12,7 +12,13 @@ const MessageBar = () => {
   const emojiRef = useRef();
   const fileInputRef = useRef();
   const socket = useSocket();
-  const { selectedChatData, selectedChatType, userInfo } = useAppStore();
+  const {
+    selectedChatData,
+    selectedChatType,
+    userInfo,
+    setIsUploading,
+    setFileUploadProgress,
+  } = useAppStore();
   const [message, setMessage] = useState(""); // 输入框中text(及emoji等)
   const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
 
@@ -64,8 +70,14 @@ const MessageBar = () => {
         // 这个formData真好，啥文件类型都能处理
         const formData = new FormData();
         formData.append("file", file);
+
+        setIsUploading(true);
         const response = await apiClient.post(UPLOAD_FILE_ROUTE, formData, {
           withCredentials: true,
+          onUploadProgress: (data) => {
+            // 原来上传进度也有专门接口提供
+            setFileUploadProgress(Math.round((100 * data.loaded) / data.total));
+          },
         });
 
         if (response.status === 200 && response.data.filePath) {
@@ -83,6 +95,8 @@ const MessageBar = () => {
       }
     } catch (error) {
       console.log({ error });
+    } finally {
+      setIsUploading(false);
     }
   };
 

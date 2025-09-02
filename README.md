@@ -65,6 +65,11 @@ contact-container 的 direct message 部分 \
  先设置个 search contact 功能，能够访问到 firstName/lastName 或者 email 中包含搜索字段的联系人 - server 端就是在 mongodb 中进行 regex 匹配查找 \
  找到的所有用户按列表展示 （复用之前 profile 中 Avatar 设置，显示头像/名字等信息 - 这个多次复用的组件应该拿出来）
 
+ 查看下载进度条一个小技巧，在chrome中设置速度为3G，这样小文件也能上传下载一定时间
+ ![alt text](change-network-speed.png)
+ 
+
+
 ### server 端基本搭建
 
 里面加个 package.json
