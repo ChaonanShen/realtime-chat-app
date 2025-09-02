@@ -93,7 +93,7 @@ sonner 用于跳出弹窗，提示一些失败或成功消息，比如注册失�
 
 ### 一些库的是用
 
-axios 库 http 请求
+#### axios 库 http 请求
 ```js
 const apiClient = axios.create({ baseURL: HOST })
 
@@ -121,6 +121,17 @@ const response = await apiClient.post(
 const updateProfile = async (request, response, next)中，通过request.body.color获取参数
 */
 ```
+
+#### mongodb使用
+mongodb NoSQL 一条数据记录是document文档(类比SQL的row行)，一组文档的容器collection集合(类比SQL的Table表)，一组集合的容器叫database(和SQL一样) field字段(SQL中的column列) \
+格式类似JSON，key-value对 \
+灵活的字段，同一Collection中不同document可以有不同的字段集(没有SQL数据库那样必须有严格的schema)，可以任意添加新的字段（不需要像SQL数据库那样修改schema需要先改变表结构）\
+_id字段(ObjectId)作为每个document的唯一主键，自动生成(也可自己指定一个唯一字段)
+
+
+aggregation pipeline是通过一系列有序阶段对数据进行处理 \
+$match过滤文档 $group分组，并对每组数据使用$sum/$avg等计算统计 $sort/$skip/$limit
+$lookup执行左外连接，关联同一数据库中另一个集合
 
 ## 一些问题处理记录
 

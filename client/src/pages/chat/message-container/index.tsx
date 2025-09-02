@@ -1,6 +1,8 @@
 import { useAppStore } from "@/store";
 import { useEffect, useRef } from "react";
 import moment from "moment";
+import { apiClient } from "@/lib/api-client";
+import { GET_MESSAGES_ROUTE } from "@/utils/constants";
 
 /*
   业务逻辑：
@@ -10,10 +12,40 @@ import moment from "moment";
 
 const MessageContainer = () => {
   const scrollRef = useRef();
-  const { selectedChatType, selectedChatData, selectedChatMessages, userInfo } =
-    useAppStore();
+  const {
+    selectedChatType,
+    selectedChatData,
+    selectedChatMessages,
+    setSelectedChatMessages,
+    userInfo,
+  } = useAppStore();
 
-  // 每次有新消息就重新渲染
+  // TODO: 似乎应该移到<Chat>中，毕竟这个在message-container和contacts-container里都有使用
+  // 每次selectedChatData/Type变化和setSelectedChatMessage调用，就获取下该contact的所有消息
+  // 有多个用的地方，比如DM里contact列表和搜索contact列表，都需要选中某个contact后获取相关消息
+  useEffect(() => {
+    // 传入对方id
+    const getMessage = async () => {
+      try {
+        const response = await apiClient.get(GET_MESSAGES_ROUTE, {
+          withCredentials: true,
+          params: { id: selectedChatData._id },
+        });
+
+        if (response.status === 200 && response.data.messages) {
+          setSelectedChatMessages(response.data.messages);
+        }
+      } catch (error) {
+        console.log({ error });
+      }
+    };
+
+    if (selectedChatData._id) {
+      if (selectedChatType === "contact") getMessage();
+    }
+  }, [selectedChatData, selectedChatType, setSelectedChatMessages]);
+
+  // 每次有新消息就重新渲染MessageContainer
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollIntoView({ behavior: "smooth" });

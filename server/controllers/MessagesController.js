@@ -15,6 +15,7 @@ export const getMessages = async (request, response, next) => {
         { sender: user2, recipient: user1 },
       ],
     }).sort({ timestamp: 1 });
+
     return response.status(200).json({ messages });
   } catch (error) {
     console.log({ error });

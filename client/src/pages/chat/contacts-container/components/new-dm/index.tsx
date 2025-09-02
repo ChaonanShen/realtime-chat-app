@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { FaPlus } from "react-icons/fa";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import Lottie from "react-lottie";
 import { animationDefaultOptions } from "@/lib/utils";
@@ -29,12 +29,8 @@ const NewDM = () => {
   const [searchText, setSearchText] = useState("");
   const [openNewContactModal, setOpenNewContactModal] = useState(false);
   const [searchedContacts, setSearchedContacts] = useState([]);
-  const {
-    userInfo,
-    setSelectedChatData,
-    setSelectedChatType,
-    setSelectedChatMessages,
-  } = useAppStore();
+  const { setSelectedChatData, setSelectedChatType, setSelectedChatMessages } =
+    useAppStore();
 
   // TODO: 有个奇怪问题，为啥searchTerm不能用searchText替代？我觉得就是同一个东西，但是替换了就会有问题
   const searchContacts = async (searchTerm) => {
@@ -58,33 +54,14 @@ const NewDM = () => {
     }
   };
 
-  // 传入对方id
-  const getMessage = async (id) => {
-    try {
-      const response = await apiClient.get(GET_MESSAGES_ROUTE, {
-        withCredentials: true,
-        params: { id: id },
-      });
-
-      if (response.status === 200 && response.data.messages) {
-        setSelectedChatMessages(response.data.messages);
-      }
-    } catch (error) {
-      console.log({ error });
-      toast.error("Failed to get messages");
-    }
-  };
-
   // 点击contact，就打开与该contact的面板
   // 并且获取已有消息列表
   const selectNewContact = (contact) => {
-    // console.log({ contact });
     setOpenNewContactModal(false);
     setSelectedChatType("contact");
     setSelectedChatData(contact);
     // 获得messages
-    console.log(contact);
-    getMessage(contact._id);
+    // 注意selectedChatType/Data变化时，message-container中会自动获取该contact所有消息
 
     setSearchedContacts([]);
   };
