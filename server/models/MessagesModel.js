@@ -13,7 +13,7 @@ const messageSchema = new mongoose.Schema({
   content: {
     type: String,
     required: function () {
-      return this.messageType === "text";
+      return this.messageType === "text"; // 只有文字消息要求有content，文件类型不需要
     },
   },
   fileUrl: {

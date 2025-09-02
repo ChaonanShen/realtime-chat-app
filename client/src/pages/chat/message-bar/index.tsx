@@ -5,9 +5,12 @@ import { IoSend } from "react-icons/io5";
 import EmojiPicker from "emoji-picker-react";
 import { useAppStore } from "@/store";
 import { useSocket } from "@/context/SocketContext";
+import { apiClient } from "@/lib/api-client";
+import { UPLOAD_FILE_ROUTE } from "@/utils/constants";
 
 const MessageBar = () => {
   const emojiRef = useRef();
+  const fileInputRef = useRef();
   const socket = useSocket();
   const { selectedChatData, selectedChatType, userInfo } = useAppStore();
   const [message, setMessage] = useState(""); // 输入框中text(及emoji等)
@@ -27,17 +30,14 @@ const MessageBar = () => {
     };
   }, [emojiRef]);
 
-  // 在消息中添加emoji表情包
+  // 添加emoji按钮的点击处理函数 - 在消息中添加emoji表情包
   const handleAddEmoji = (emoji) => {
     setMessage((msg) => msg + emoji.emoji);
   };
 
+  // 发送按钮的点击处理函数 - 发送文字并清空输入框
   const handleSendMessage = async () => {
     if (selectedChatType === "contact") {
-      console.log(
-        `${userInfo.id} sendMessage ${message} to ${selectedChatData._id}`
-      );
-
       socket.emit("sendMessage", {
         sender: userInfo.id,
         content: message,
@@ -50,6 +50,45 @@ const MessageBar = () => {
     }
   };
 
+  // 发送文件的点击处理函数 - 发送文件
+  const handleAttachmentClick = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  const handleAttachmentChange = async (event) => {
+    try {
+      const file = event.target.files[0];
+      if (file) {
+        // 这个formData真好，啥文件类型都能处理
+        const formData = new FormData();
+        formData.append("file", file);
+        const response = await apiClient.post(UPLOAD_FILE_ROUTE, formData, {
+          withCredentials: true,
+        });
+
+        if (response.status === 200 && response.data.filePath) {
+          if (selectedChatType === "contact") {
+            // 文件发送成功后，传一条消息
+            socket.emit("sendMessage", {
+              sender: userInfo.id,
+              content: undefined, // content只需要文字类消息有
+              recipient: selectedChatData._id,
+              messageType: "file",
+              fileUrl: response.data.filePath,
+            });
+          }
+        }
+      }
+    } catch (error) {
+      console.log({ error });
+    }
+  };
+
+  /**
+   * 三部分： 输入框、上传文件按钮、输入emoji按钮、发送按钮
+   */
   return (
     <div className="h-[10vh] bg-[#1c1d25] flex justify-center items-center px-8 mb-6 gap-6">
       <div className="flex-1 flex bg-[#2a2b33] rounded-md items-center gap-5 pr-5">
@@ -67,8 +106,14 @@ const MessageBar = () => {
           }}
         ></input>
         <button className="text-neutral-500 focus:border-none focus:outline-none focus:text-white duration-300 transition-all">
-          <GrAttachment className="text-2xl" />
+          <GrAttachment className="text-2xl" onClick={handleAttachmentClick} />
         </button>
+        <input
+          type="file"
+          className="hidden"
+          ref={fileInputRef}
+          onChange={handleAttachmentChange}
+        />
         <div className="realtive">
           <button
             className="text-neutral-500 focus:border-none focus:outline-none focus:text-white duration-300 transition-all"
