@@ -9,12 +9,11 @@ const ContactList = ({ contacts, isChannel = false }) => {
   const {
     selectedChatData,
     setSelectedChatData,
-    selectedChatType,
     setSelectedChatType,
     setSelectedChatMessages,
   } = useAppStore();
 
-  // contact-list中点击某个contact，展示与contact联系人的聊天记录
+  // contact-list or channel-list中点击某个contact/channel，设置相关变量
   const handleClick = (contact) => {
     if (isChannel) setSelectedChatType("channel");
     else setSelectedChatType("contact");

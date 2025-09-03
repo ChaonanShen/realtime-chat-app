@@ -13,7 +13,7 @@ const channelSchema = new mongoose.Schema({
   messages: [
     {
       type: mongoose.Schema.ObjectId,
-      ref: "Message",
+      ref: "Message", // 消息具体内容仍然保存在Message表，但channel表记录自身有哪些消息
       required: false,
     },
   ],

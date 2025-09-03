@@ -30,23 +30,38 @@ export const SocketProvider = ({ children }) => {
       const handleReceiveMessage = (messageData) => {
         const { selectedChatData, selectedChatType } = useAppStore.getState();
 
-        // contact是选中的好友,selectedChatData是好友profile信息
-        // TODO: 我感觉有点问题，||左边是好友发送给我的消息(server通过io.to转发)
-        // 但||右边似乎是所有发送给好友的消息，不光是我，其他人发给好友的消息似乎也会取出来
+        // selectedChatData是当前已打开的面板 好友profile信息 - 也就是说只接受打开面板的消息，其他消息不实时显示
+        // selectedChatType不为undefined说明当前已经打开一个好友的界面
 
+        // selectedChatData._id === messageData.sender._id表示好友发来的消息
+        // selectedChatData._id === messageData.recipient._id表示我发给好友的消息（server收到我发对方的消息后，仍会转发给我）
         if (
           !!selectedChatType &&
           (selectedChatData._id === messageData.sender._id ||
             selectedChatData._id === messageData.recipient._id)
         ) {
-          console.log("message rcv", messageData);
+          // console.log("message rcv", messageData);
           addMessage(messageData);
         }
       };
 
+      const handleReceiveChannelMessage = (message) => {
+        const { selectedChatData, selectedChatType, addMessage } =
+          useAppStore.getState();
+
+        if (!!selectedChatType && selectedChatData._id === message.channelId) {
+          // console.log("channel message rcv", message);
+          addMessage(message);
+        }
+      };
+
       // server端是io.to(recipientSocketId).emit("receiveMessage", messageData);
-      // messageData就是一条数据库MessagesModel的一条消息
+      // 接收点对点消息 messageData就是一条数据库MessagesModel的一条消息
       socket.current.on("receiveMessage", handleReceiveMessage);
+
+      // server端是
+      // 接收群消息
+      socket.current.on("receiveChannelMessage", handleReceiveChannelMessage);
 
       return () => {
         socket.current.disconnect();

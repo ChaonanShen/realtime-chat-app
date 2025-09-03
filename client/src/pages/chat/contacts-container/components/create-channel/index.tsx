@@ -33,9 +33,6 @@ const CreateChannel = () => {
   const [newChannelModal, setNewChannelModal] = useState(false);
 
   const {
-    setSelectedChatData,
-    setSelectedChatType,
-    setSelectedChatMessages,
     addChannel,
   } = useAppStore();
 

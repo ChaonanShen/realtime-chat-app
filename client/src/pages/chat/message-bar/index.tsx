@@ -51,9 +51,16 @@ const MessageBar = () => {
         messageType: "text",
         fileUrl: undefined,
       });
-
-      setMessage(""); // 发送消息后消息框清空
+    } else if (selectedChatType === "channel") {
+      socket.emit("sendChannelMessage", {
+        sender: userInfo.id,
+        content: message,
+        messageType: "text",
+        fileUrl: undefined,
+        channelId: selectedChatData._id,
+      });
     }
+    setMessage(""); // 发送消息后消息框清空
   };
 
   // 发送文件的点击处理函数 - 发送文件
@@ -81,14 +88,22 @@ const MessageBar = () => {
         });
 
         if (response.status === 200 && response.data.filePath) {
+          // 给好友或群组发文件
           if (selectedChatType === "contact") {
-            // 文件发送成功后，传一条消息
             socket.emit("sendMessage", {
               sender: userInfo.id,
               content: undefined, // content只需要文字类消息有
               recipient: selectedChatData._id,
               messageType: "file",
               fileUrl: response.data.filePath,
+            });
+          } else if (selectedChatType == "channel") {
+            socket.emit("sendChannelMessage", {
+              sender: userInfo.id,
+              content: message,
+              messageType: "file",
+              fileUrl: response.data.filePath,
+              channelId: selectedChatData._id,
             });
           }
         }

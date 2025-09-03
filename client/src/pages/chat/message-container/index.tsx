@@ -23,6 +23,8 @@ const MessageContainer = () => {
 
     setIsDownloading,
     setFileDownloadProgress,
+
+    userInfo,
   } = useAppStore();
 
   // 专门用两个变量来控制图像的放大显示 并且直接在最上层显示，所以在message-container顶层加上个showImage && {一张图片+两个按钮}
@@ -109,11 +111,35 @@ const MessageContainer = () => {
               {moment(message.timestamp).format("LL")}
             </div>
           )}
-          {selectedChatType === "contact" && renderDMMessages(message)}
+          {selectedChatType === "contact"
+            ? renderDMMessages(message)
+            : renderChannelMessages(message)}
         </div>
       );
     });
   };
+
+  const renderChannelMessages = (message) => (
+    <div
+      className={`mt-5 ${
+        message.sender._id !== userInfo.id ? "text-left" : "text-right"
+      }`}
+    >
+      {/* 显示text类型消息 */}
+      {message.messageType === "text" && (
+        <div
+          className={`
+        ${
+          message.sender._id !== userInfo._id
+            ? "bg-[#8417ff]/5 text-[#8417ff]/90 border-[#8417ff]/50"
+            : "bg-[#2a2b33]/5 text-white/80 border-[#ffffff]/20"
+        } border inline-block p-4 rounded my-1 max-w-[50%] break-words`}
+        >
+          {message.content}
+        </div>
+      )}
+    </div>
+  );
 
   const renderDMMessages = (message) => (
     <div
