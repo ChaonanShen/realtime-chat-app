@@ -27,6 +27,7 @@ const ContactList = ({ contacts, isChannel = false }) => {
 
   return (
     <div className="mt-5">
+      { /* contact如果是联系人那就是firstName/lastName/email/image等属性，如果是群组那就是name等属性 */ }
       {contacts.map((contact, index) => (
         <div
           className={`pl-10 py-2 transition-all duration-300 cursor-pointer ${

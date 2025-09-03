@@ -3,17 +3,25 @@ import NewDM from "./components/new-dm";
 import CreateChannel from "./components/create-channel";
 import ProfileInfo from "./components/profile-info";
 import { apiClient } from "@/lib/api-client";
-import { GET_DM_CONTACTS_ROUTE } from "@/utils/constants";
+import {
+  GET_DM_CONTACTS_ROUTE,
+  GET_USER_CHANNELS_ROUTE,
+} from "@/utils/constants";
 import { useAppStore } from "@/store";
 import ContactList from "./components/contact-list";
 
 const ContactsContainer = () => {
-  const { directMessagesContacts, setDirectMessagesContacts, channels } =
-    useAppStore();
+  const {
+    directMessagesContacts,
+    setDirectMessagesContacts,
+    channels,
+    setChannels,
+  } = useAppStore();
 
-  // 最开始时按照最新消息排列contacts联系人列表
-  // TODO: 是不是得每次得到新消息的时候刷新下
+  // 最开始时按照最新消息排列contacts联系人列表 以及群组列表channels
+  // 每次更新channels/directMessagesContacts时重新获取下列表
   useEffect(() => {
+    // 获取用户的联系人列表
     const getContacts = async () => {
       try {
         const response = await apiClient.get(GET_DM_CONTACTS_ROUTE, {
@@ -28,8 +36,24 @@ const ContactsContainer = () => {
       }
     };
 
+    // 获取用户的群组列表
+    const getChannels = async () => {
+      try {
+        const response = await apiClient.get(GET_USER_CHANNELS_ROUTE, {
+          withCredentials: true,
+        });
+        if (response.status === 200 && response.data.channels) {
+          // console.log(response.data.channels);
+          setChannels(response.data.channels);
+        }
+      } catch (error) {
+        console.log({ error });
+      }
+    };
+
     getContacts();
-  }, []);
+    getChannels();
+  }, [setChannels, setDirectMessagesContacts]);
 
   return (
     <div className="relative md:w-[35vw] lg:w-[30vw] xl:w-[20vw] bg-[#1b1c24] border-r-2 border-[#2f303b] w-full">

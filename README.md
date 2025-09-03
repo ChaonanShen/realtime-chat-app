@@ -172,7 +172,8 @@ findOne({email: email})就是根据 email 去查询（这 email 得是 unique �
 现在测试的几个问题：\
 似乎 logout 后就不能登录了？？ - 似乎是两个老账号有这个问题，新账号没这么问题，准确说是加入 logout 前登录并设置 profile 的账号会出问题 - 原作者似乎也有这问题，他注册了个新账号就不管了，或许我也把旧帐号删除就好了 \
 似乎第一次登录账号，在 profile 中选择图片后不能立刻显示 - 这个问题似乎是 profileSetup 逻辑问题，只要先修改好 firstName/lastName，云端 profileSetup 才为 true，这样上传图像才能本地显示 \
-在 chrome 上 login 居然没有显示密码按钮，但是 edge 上有 - edge 上也是偶尔有偶尔无
+在 chrome 上 login 居然没有显示密码按钮，但是 edge 上有 - edge 上也是偶尔有偶尔无 \
+似乎同一个instance，每个请求都执行了两次，感觉很奇怪 比如很多useEffect语句都搞了两次，这正常吗 - 在大多数情况下RESTful API(除了HTTP的post/patch会创建/更新资源外)都是幂等的所以多次调用跟一次调用一样 —— 但是用到post/patch地方就完了，比如创建群，一下子就创建了两个，完蛋 - 有时候又这问题了
 
 ## 一些更远的问题
 
