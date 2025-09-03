@@ -27,7 +27,7 @@ const ContactList = ({ contacts, isChannel = false }) => {
 
   return (
     <div className="mt-5">
-      { /* contact如果是联系人那就是firstName/lastName/email/image等属性，如果是群组那就是name等属性 */ }
+      {/* contact如果是联系人那就是firstName/lastName/email/image等属性，如果是群组那就是name等属性 */}
       {contacts.map((contact, index) => (
         <div
           className={`pl-10 py-2 transition-all duration-300 cursor-pointer ${
@@ -40,8 +40,9 @@ const ContactList = ({ contacts, isChannel = false }) => {
         >
           <div className="flex gap-5 items-center justify-start text-neutral-300">
             {
+              // TODO: 这里改成isChannel ? : 格式
               // 第四次又要用Avator展示profile信息，只要需要图片等信息展示，就要用到
-              !isChannel && (
+              !isChannel ? (
                 <Avatar className="h-10 w-10 rounded-full overflow-hidden">
                   {contact.image ? (
                     <AvatarImage
@@ -61,14 +62,17 @@ const ContactList = ({ contacts, isChannel = false }) => {
                     </div>
                   )}
                 </Avatar>
+              ) : (
+                <div className="bg-[#ffffff22] h-10 w-10 flex items-center justify-center rounded-full">
+                  #
+                </div>
               )
             }
-            {isChannel && (
-              <div className="bg-[#ffffff22] h-10 w-10 flex items-center justify-center rounded-full">
-                #
-              </div>
+            {isChannel ? (
+              <span>{contact.name}</span>
+            ) : (
+              <span>{`${contact.firstName} ${contact.lastName}`}</span>
             )}
-            {isChannel ? <span>{contact.name}</span> : <span>{`${contact.firstName} ${contact.lastName}`}</span>}
           </div>
         </div>
       ))}

@@ -13,32 +13,39 @@ const ChatHeader = () => {
         <div className="flex gap-3 items-center justify-center">
           <div className="w-12 h-12 relative">
             {/* 第三次用到这个profile信息 Avatar 了 */}
-            <Avatar className="h-12 w-12 rounded-full overflow-hidden">
-              {selectedChatData.image ? (
-                <AvatarImage
-                  src={`${HOST}/${selectedChatData.image}`} // image就是图像数据，直接传入
-                  alt="profile"
-                  className="object-cover w-full h-full bg-black"
-                />
-              ) : (
-                <div
-                  className={`uppercase h-12 w-12 text-lg border-[1px] flex items-center justify-center rounded-full ${getColor(
-                    selectedChatData.color
-                  )}`}
-                >
-                  {selectedChatData.firstName
-                    ? selectedChatData.firstName.split("").shift()
-                    : selectedChatData.email.split("").shift()}
-                </div>
-              )}
-            </Avatar>
+            {selectedChatType === "contact" ? (
+              <Avatar className="h-12 w-12 rounded-full overflow-hidden">
+                {selectedChatData.image ? (
+                  <AvatarImage
+                    src={`${HOST}/${selectedChatData.image}`} // image就是图像数据，直接传入
+                    alt="profile"
+                    className="object-cover w-full h-full bg-black"
+                  />
+                ) : (
+                  <div
+                    className={`uppercase h-12 w-12 text-lg border-[1px] flex items-center justify-center rounded-full ${getColor(
+                      selectedChatData.color
+                    )}`}
+                  >
+                    {selectedChatData.firstName
+                      ? selectedChatData.firstName.split("").shift()
+                      : selectedChatData.email.split("").shift()}
+                  </div>
+                )}
+              </Avatar>
+            ) : (
+              <div className="bg-[#ffffff22] h-10 w-10 flex items-center justify-center rounded-full">
+                #
+              </div>
+            )}
           </div>
 
           <div>
-            {selectedChatType === "contact" &&
-              (selectedChatData.profileSetup
+            {selectedChatType === "contact"
+              ? selectedChatData.profileSetup
                 ? `${selectedChatData.firstName} ${selectedChatData.lastName} ${selectedChatData.email}`
-                : `${selectedChatData.email}`)}
+                : `${selectedChatData.email}`
+              : `${selectedChatData.name}`}
           </div>
 
           <button
