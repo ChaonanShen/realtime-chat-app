@@ -23,3 +23,8 @@ export const MESSAGE_ROUTES = "api/messages";
 
 export const GET_MESSAGES_ROUTE = `${MESSAGE_ROUTES}/get-messages`;
 export const UPLOAD_FILE_ROUTE = `${MESSAGE_ROUTES}/upload-file`;
+
+// 对应server端app.use("/api/channels", channelRoutes)
+export const CHANNEL_ROUTES = "api/channels";
+
+export const CREATE_CHANNEL_ROUTE = `${CHANNEL_ROUTES}/create-channel`;

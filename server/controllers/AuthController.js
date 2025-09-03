@@ -20,7 +20,7 @@ const createToken = (email, userId) => {
 /*
   http状态码
     200 请求成功 （这里用于登录login成功）
-    201 资源创建成功（这里用于用户注册signup成功）
+    201 资源创建成功（用于用户注册signup成功、创建channel成功）
     400 请求参数错误（这里用于email/password未提供）
     401 身份认证错误（密码错误）
     404 服务器未找到对应资源，可能是URL错误或资源已删除（这里用于用户未找到）

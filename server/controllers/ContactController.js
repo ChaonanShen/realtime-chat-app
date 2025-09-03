@@ -1,4 +1,3 @@
-import { request, response } from "express";
 import User from "../models/UserModel.js";
 import Message from "../models/MessagesModel.js";
 import mongoose from "mongoose";

@@ -14,10 +14,14 @@ import { FaPlus } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { apiClient } from "@/lib/api-client";
-import { GET_ALL_CONTACTS_ROUTE } from "@/utils/constants";
+import {
+  CREATE_CHANNEL_ROUTE,
+  GET_ALL_CONTACTS_ROUTE,
+} from "@/utils/constants";
 import { useAppStore } from "@/store";
 import { Button } from "@/components/ui/button";
 import MultipleSelector from "@/components/ui/multiple-selector";
+import { toast } from "sonner";
 
 /**
  * 创建群组
@@ -28,8 +32,12 @@ import MultipleSelector from "@/components/ui/multiple-selector";
 const CreateChannel = () => {
   const [newChannelModal, setNewChannelModal] = useState(false);
 
-  const { setSelectedChatData, setSelectedChatType, setSelectedChatMessages } =
-    useAppStore();
+  const {
+    setSelectedChatData,
+    setSelectedChatType,
+    setSelectedChatMessages,
+    addChannel,
+  } = useAppStore();
 
   const [allContacts, setAllContacts] = useState([]);
   const [selectedContacts, setSelectedContacts] = useState([]);
@@ -46,7 +54,33 @@ const CreateChannel = () => {
     getData();
   }, []);
 
-  const createChannel = async () => {};
+  const createChannel = async () => {
+    try {
+      if (channelName.length === 0 && selectedContacts.length == 0) {
+        toast.error("Empty channel name or members");
+        return;
+      }
+
+      const response = await apiClient.post(
+        CREATE_CHANNEL_ROUTE,
+        {
+          name: channelName,
+          members: selectedContacts.map((contact) => contact.value),
+        },
+        { withCredentials: true }
+      );
+
+      if (response.status == 201) {
+        setChannelName("");
+        setSelectedContacts([]);
+        setNewChannelModal(false); // 关闭建群面板
+        addChannel(response.data.channel);
+      }
+    } catch (error) {
+      console.log({ error });
+      toast.error("Failed to create new channel");
+    }
+  };
 
   return (
     <div>

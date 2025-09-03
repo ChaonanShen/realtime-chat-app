@@ -8,7 +8,8 @@ import { useAppStore } from "@/store";
 import ContactList from "./components/contact-list";
 
 const ContactsContainer = () => {
-  const { directMessagesContacts, setDirectMessagesContacts } = useAppStore();
+  const { directMessagesContacts, setDirectMessagesContacts, channels } =
+    useAppStore();
 
   // 最开始时按照最新消息排列contacts联系人列表
   // TODO: 是不是得每次得到新消息的时候刷新下
@@ -48,6 +49,9 @@ const ContactsContainer = () => {
         <div className="flex items-center justify-between pr-10">
           <Title text="Channels" />
           <CreateChannel />
+        </div>
+        <div className="max-h-[38vh] overflow-y-auto scrollbar-hidden">
+          <ContactList contacts={channels} isChannel={true} />
         </div>
       </div>
       <ProfileInfo />

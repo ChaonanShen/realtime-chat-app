@@ -3,6 +3,8 @@ import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { getColor } from "@/lib/utils";
 import { HOST } from "@/utils/constants";
 
+// 注意，ContactList同时用于联系人列表(DM中)和群组列表(Channel中)
+// 联系人列表展示头像/姓名等，群组列表展示群名等
 const ContactList = ({ contacts, isChannel = false }) => {
   const {
     selectedChatData,
