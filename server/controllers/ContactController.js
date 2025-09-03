@@ -102,3 +102,23 @@ export const getContactsForDMList = async (request, response, next) => {
 };
 
 // 推荐重点阅读下mongodb文档的query documents和aggregation pipeline
+
+export const getAllContacts = async (request, response, next) => {
+  try {
+    const users = await User.find(
+      { _id: { $ne: request.userId } }, // 所有非自身的联系人
+      "firstName lastName email _id profileSetup"
+    );
+    const contacts = users.map((user) => ({
+      label: user.profileSetup
+        ? `${user.firstName} ${user.lastName} ${user.email}`
+        : `${user.email}`,
+      value: user._id,
+    }));
+
+    return response.status(200).json({ contacts });
+  } catch (error) {
+    console.log({ error });
+    return response.status(500).send("Internal Server Error");
+  }
+};

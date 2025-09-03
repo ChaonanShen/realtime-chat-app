@@ -16,6 +16,7 @@ export const CONTACT_ROUTES = "api/contacts";
 
 export const SEARCH_CONTACTS_ROUTE = `${CONTACT_ROUTES}/search`;
 export const GET_DM_CONTACTS_ROUTE = `${CONTACT_ROUTES}/get-contacts-for-dm`;
+export const GET_ALL_CONTACTS_ROUTE = `${CONTACT_ROUTES}/get-all-contacts`;
 
 // 对应server端app.use("/api/messages", messagesRoutes);
 export const MESSAGE_ROUTES = "api/messages";

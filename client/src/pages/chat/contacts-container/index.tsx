@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import NewDM from "./components/new-dm";
+import CreateChannel from "./components/create-channel";
 import ProfileInfo from "./components/profile-info";
 import { apiClient } from "@/lib/api-client";
 import { GET_DM_CONTACTS_ROUTE } from "@/utils/constants";
@@ -28,7 +29,7 @@ const ContactsContainer = () => {
 
     getContacts();
   }, []);
-  
+
   return (
     <div className="relative md:w-[35vw] lg:w-[30vw] xl:w-[20vw] bg-[#1b1c24] border-r-2 border-[#2f303b] w-full">
       <div className="pt-3">
@@ -46,6 +47,7 @@ const ContactsContainer = () => {
       <div className="my-5">
         <div className="flex items-center justify-between pr-10">
           <Title text="Channels" />
+          <CreateChannel />
         </div>
       </div>
       <ProfileInfo />

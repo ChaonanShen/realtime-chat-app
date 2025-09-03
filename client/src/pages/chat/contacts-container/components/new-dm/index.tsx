@@ -24,7 +24,7 @@ import { HOST } from "@/utils/constants";
 import { getColor } from "@/lib/utils";
 import { useAppStore } from "@/store";
 
-// 处理新的direct messages
+// Contact Container中Direct Message部分
 const NewDM = () => {
   const [searchText, setSearchText] = useState("");
   const [openNewContactModal, setOpenNewContactModal] = useState(false);

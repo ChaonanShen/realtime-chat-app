@@ -1,0 +1,112 @@
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { FaPlus } from "react-icons/fa";
+import { useEffect, useState } from "react";
+import { Input } from "@/components/ui/input";
+import { apiClient } from "@/lib/api-client";
+import { GET_ALL_CONTACTS_ROUTE } from "@/utils/constants";
+import { useAppStore } from "@/store";
+import { Button } from "@/components/ui/button";
+import MultipleSelector from "@/components/ui/multiple-selector";
+
+/**
+ * 创建群组
+ * 按钮点击（跟DM里面按钮点击能搜索联系人一样），能创建群（设置群名，选择联系人）
+ */
+
+// contact container中Channels部分
+const CreateChannel = () => {
+  const [newChannelModal, setNewChannelModal] = useState(false);
+
+  const { setSelectedChatData, setSelectedChatType, setSelectedChatMessages } =
+    useAppStore();
+
+  const [allContacts, setAllContacts] = useState([]);
+  const [selectedContacts, setSelectedContacts] = useState([]);
+  const [channelName, setChannelName] = useState("");
+
+  useEffect(() => {
+    const getData = async () => {
+      const response = await apiClient.get(GET_ALL_CONTACTS_ROUTE, {
+        withCredentials: true,
+      });
+      setAllContacts(response.data.contacts); // 注意这里赋值是异步进行的，马上打印allContacts不会有结果
+    };
+
+    getData();
+  }, []);
+
+  const createChannel = async () => {};
+
+  return (
+    <div>
+      {/* 点击该面板就会弹出对话 */}
+      <Tooltip>
+        <TooltipTrigger>
+          <FaPlus
+            className="text-neutral-400 font-light text-opacity-90 text-start hover:text-neutral-100 cursor-pointer transition-all duration-300"
+            onClick={() => setNewChannelModal(true)}
+          ></FaPlus>
+        </TooltipTrigger>
+        <TooltipContent className="bg-[#1c1b1e] border-none mb-2 p-3 text-white">
+          Create New Channel
+        </TooltipContent>
+      </Tooltip>
+
+      <Dialog open={newChannelModal} onOpenChange={setNewChannelModal}>
+        <DialogContent className="bg-[#181920] border-none text-white w-[450px] h-[500px] flex flex-col">
+          <DialogHeader>
+            <DialogTitle>
+              Please fill up the details for new channel
+            </DialogTitle>
+            <DialogDescription></DialogDescription>
+          </DialogHeader>
+          <div>
+            <Input
+              placeholder="Channel Name"
+              className="rounded-lg p-6 bg-[#2c2e3b] border-none"
+              onChange={(e) => {
+                setChannelName(e.target.value);
+              }}
+              value={channelName} // controlled input
+            />
+          </div>
+          <div>
+            <MultipleSelector
+              className="rounded-lg bg-[#2c2e3b] border-none py-2 text-white"
+              defaultOptions={allContacts}
+              placeholder="Search Contacts"
+              value={selectedContacts}
+              onChange={setSelectedContacts}
+              emptyIndicator={
+                <p className="text-center text-lg leading-10 text-gray-600">
+                  No results found
+                </p>
+              }
+            />
+          </div>
+          <div>
+            <Button
+              className="w-full bg-purple-700 hover:bg-purple-900 transition-all duration-300"
+              onClick={createChannel}
+            >
+              Create Channel
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default CreateChannel;

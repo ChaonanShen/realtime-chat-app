@@ -4,14 +4,16 @@
 
 按照https://ui.shadcn.com/docs/installation/vite安装component库
 
-npm install react-router-dom \
-npm install axios \
-npm install zustand \
-npm install react-icons \
-npm install react-lottie \
-npm install emoji-picker-react -- 表情包 \
-npm install socket.io-client \
-npm install moment \
+```bash
+npm install react-router-dom
+npm install axios
+npm install zustand
+npm install react-icons
+npm install react-lottie
+npm install emoji-picker-react -- 表情包
+npm install socket.io-client
+npm install moment
+```
 
 建立 pages 目录，里面有 auth profile chat 分别代码登录认证、选头像、聊天界面，里面都有个 index.jsx 写页面
 
@@ -21,15 +23,26 @@ Router 让所有页面都先转到 auth 认证页面
 
 多用用 vscode 的 toggle word wrap 自动换行功能
 
-shadcn 库里的 tabs 正好用于认证 \
-npx shadcn@latest add tabs -- 像是创建个菜单\
-npx shadcn@latest add input \
-npx shadcn@latest add sonner -- 跳出一个弹窗 \
-npx shadcn@latest add avatar \
-npx shadcn@latest add tooltip \
-npx shadcn@latest add dialog \
-npx shadcn@latest add scroll-area \
+shadcn 库里的 tabs 正好用于认证
+
+```bash
+npx shadcn@latest add tabs # 像是创建个菜单
+npx shadcn@latest add input
+npx shadcn@latest add sonner # 跳出一个弹窗
+npx shadcn@latest add avatar
+npx shadcn@latest add tooltip
+npx shadcn@latest add dialog
+npx shadcn@latest add scroll-area
+npx shadcn@latest add command badge # https://shadcnui-expansions.typeart.cc/docs/multiple-selector#google_vignette
+```
+
 记得都要导入！
+
+command/badge 组件是为了装 MultipleSelector 组件
+![安装command badge包可能出的问题](command-badge-problem.png)
+https://shadcnui-expansions.typeart.cc/docs/multiple-selector \
+这个组件能选择多个物品，比如建群时先返回所有联系人，然后能选中一批人
+
 
 Tabs 是点一下切换内容的，比如 Login 和 Signup 切换下界面，不是那种 Button，Button 是处理点击事件 - Tabs 似乎就是不同的菜单
 
@@ -65,10 +78,8 @@ contact-container 的 direct message 部分 \
  先设置个 search contact 功能，能够访问到 firstName/lastName 或者 email 中包含搜索字段的联系人 - server 端就是在 mongodb 中进行 regex 匹配查找 \
  找到的所有用户按列表展示 （复用之前 profile 中 Avatar 设置，显示头像/名字等信息 - 这个多次复用的组件应该拿出来）
 
- 查看下载进度条一个小技巧，在chrome中设置速度为3G，这样小文件也能上传下载一定时间
- ![alt text](change-network-speed.png)
- 
-
+查看下载进度条一个小技巧，在 chrome 中设置速度为 3G，这样小文件也能上传下载一定时间
+![alt text](change-network-speed.png)
 
 ### server 端基本搭建
 
@@ -99,15 +110,15 @@ sonner 用于跳出弹窗，提示一些失败或成功消息，比如注册失�
 ### 一些库的是用
 
 #### axios 库 http 请求
-```js
-const apiClient = axios.create({ baseURL: HOST })
 
+```js
+const apiClient = axios.create({ baseURL: HOST });
 
 // ---------- 客户端get请求 ----------
 const response = await apiClient.get(GET_MESSAGES_ROUTE, {
-        withCredentials: true,
-        params: { id: id },
-      });
+  withCredentials: true,
+  params: { id: id },
+});
 // 服务端处理get请求
 const messagesRoutes = Router();
 messagesRoutes.get("/get-messages", verifyToken, getMessages);
@@ -117,26 +128,26 @@ const getMessages = async (request, response, next)中，通过request.query.id�
 
 // ---------- 客户端post请求 ----------
 const response = await apiClient.post(
-          UPDATE_PROFILE_ROUTE,
-          { firstName, lastName, color: selectedColor },
-          { withCredentials: true }
-        );
+  UPDATE_PROFILE_ROUTE,
+  { firstName, lastName, color: selectedColor },
+  { withCredentials: true }
+);
 // 服务端处理post请求
 /*
 const updateProfile = async (request, response, next)中，通过request.body.color获取参数
 */
 ```
 
-#### mongodb使用
-mongodb NoSQL 一条数据记录是document文档(类比SQL的row行)，一组文档的容器collection集合(类比SQL的Table表)，一组集合的容器叫database(和SQL一样) field字段(SQL中的column列) \
-格式类似JSON，key-value对 \
-灵活的字段，同一Collection中不同document可以有不同的字段集(没有SQL数据库那样必须有严格的schema)，可以任意添加新的字段（不需要像SQL数据库那样修改schema需要先改变表结构）\
-_id字段(ObjectId)作为每个document的唯一主键，自动生成(也可自己指定一个唯一字段)
+#### mongodb 使用
 
+mongodb NoSQL 一条数据记录是 document 文档(类比 SQL 的 row 行)，一组文档的容器 collection 集合(类比 SQL 的 Table 表)，一组集合的容器叫 database(和 SQL 一样) field 字段(SQL 中的 column 列) \
+格式类似 JSON，key-value 对 \
+灵活的字段，同一 Collection 中不同 document 可以有不同的字段集(没有 SQL 数据库那样必须有严格的 schema)，可以任意添加新的字段（不需要像 SQL 数据库那样修改 schema 需要先改变表结构）\
+\_id 字段(ObjectId)作为每个 document 的唯一主键，自动生成(也可自己指定一个唯一字段)
 
-aggregation pipeline是通过一系列有序阶段对数据进行处理 \
+aggregation pipeline 是通过一系列有序阶段对数据进行处理 \
 $match过滤文档 $group分组，并对每组数据使用$sum/$avg等计算统计 $sort/$skip/$limit
-$lookup执行左外连接，关联同一数据库中另一个集合
+$lookup 执行左外连接，关联同一数据库中另一个集合
 
 ## 一些问题处理记录
 
@@ -156,7 +167,7 @@ findOne({email: email})就是根据 email 去查询（这 email 得是 unique �
 
 这个 maxAge 时效的问题，缩小了但是 jwt token 一直是不变的，那不是没效果
 
-有个重大信息泄露问题：退出聊天后，换一个人登录，发现上一个聊天面板还在！所以要退出后自动关闭聊天面板，或者登录后自动把面板换成空的 - 是什么引起的，登录后useAppStore里的内容不应该都是空的吗
+有个重大信息泄露问题：退出聊天后，换一个人登录，发现上一个聊天面板还在！所以要退出后自动关闭聊天面板，或者登录后自动把面板换成空的 - 是什么引起的，登录后 useAppStore 里的内容不应该都是空的吗
 
 现在测试的几个问题：\
 似乎 logout 后就不能登录了？？ - 似乎是两个老账号有这个问题，新账号没这么问题，准确说是加入 logout 前登录并设置 profile 的账号会出问题 - 原作者似乎也有这问题，他注册了个新账号就不管了，或许我也把旧帐号删除就好了 \
