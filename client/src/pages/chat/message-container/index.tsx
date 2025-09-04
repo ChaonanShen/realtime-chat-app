@@ -127,21 +127,6 @@ const MessageContainer = () => {
           message.sender._id !== userInfo.id ? "text-left" : "text-right"
         }`}
       >
-        {/* 显示text类型消息 */}
-        {message.messageType === "text" && (
-          <div
-            className={`
-        ${
-          // 真是怪了，这里颜色为什么会出问题，两边都是同一种颜色
-          message.sender._id === userInfo.id
-            ? "bg-[#8417ff]/5 text-[#8417ff]/90 border-[#8417ff]/50"
-            : "bg-[#2a2b33]/5 text-white/80 border-[#ffffff]/20"
-        } border inline-block p-4 rounded my-1 max-w-[50%] break-words ml-9`}
-          >
-            {message.content}
-          </div>
-        )}
-
         {/* 自身消息只需要显示事件，群内他人消息显示头像/全名 */}
         {message.sender._id !== userInfo.id ? (
           <div className="flex items-center justify-start gap-3">
@@ -176,6 +161,21 @@ const MessageContainer = () => {
             {moment(message.timestamp).format("LT")}
           </div>
         )}
+
+        {/* 显示text类型消息 */}
+        {message.messageType === "text" && (
+          <div
+            className={`
+        ${
+          // 真是怪了，这里颜色为什么会出问题，两边都是同一种颜色
+          message.sender._id === userInfo.id
+            ? "bg-[#8417ff]/5 text-[#8417ff]/90 border-[#8417ff]/50"
+            : "bg-[#2a2b33]/5 text-white/80 border-[#ffffff]/20"
+        } border inline-block p-4 rounded my-1 max-w-[50%] break-words ml-9`}
+          >
+            {message.content}
+          </div>
+        )}
       </div>
     );
   };
@@ -186,6 +186,10 @@ const MessageContainer = () => {
         message.sender === selectedChatData._id ? "text-left" : "text-right" // 好友消息靠左
       }`}
     >
+      <div className="text-xs text-gray-600">
+        {moment(message.timestamp).format("LT")}
+      </div>
+
       {/* 显示text类型消息 */}
       {message.messageType === "text" && (
         <div
@@ -240,9 +244,6 @@ const MessageContainer = () => {
           )}
         </div>
       )}
-      <div className="text-xs text-gray-600">
-        {moment(message.timestamp).format("LT")}
-      </div>
     </div>
   );
 
