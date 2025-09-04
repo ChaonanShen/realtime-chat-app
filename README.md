@@ -43,7 +43,6 @@ command/badge 组件是为了装 MultipleSelector 组件
 https://shadcnui-expansions.typeart.cc/docs/multiple-selector \
 这个组件能选择多个物品，比如建群时先返回所有联系人，然后能选中一批人
 
-
 Tabs 是点一下切换内容的，比如 Login 和 Signup 切换下界面，不是那种 Button，Button 是处理点击事件 - Tabs 似乎就是不同的菜单
 
 总体上有 auth profile chat 三个页面（src/pages）
@@ -107,10 +106,9 @@ sonner 用于跳出弹窗，提示一些失败或成功消息，比如注册失�
 如果双方用户都在线，服务端直接传送，客户端解析并展示消息 \
 用户刚打开跟某个好友的面板，先在服务端检索得到双方所有历史消息并展示(这步一个 http 请求实现，实时消息用 socket.io)
 
-注意socket.io（client端SocketContext.tsx和server端socket.js等） \
+注意 socket.io（client 端 SocketContext.tsx 和 server 端 socket.js 等） \
 这些都只处理当前打开的好友界面或者群组界面的实时消息，其他未打卡的界面的消息目前不会直接显示 —— 未来可以增加实时消息提醒功能 \
-目前就是打开某个好友/群组界面，然后http获取历史消息，并且这之后实时消息通过socket.io接收
-
+目前就是打开某个好友/群组界面，然后 http 获取历史消息，并且这之后实时消息通过 socket.io 接收
 
 ### 一些库的使用
 
@@ -143,7 +141,7 @@ const updateProfile = async (request, response, next)中，通过request.body.co
 */
 ```
 
-http get请求带参数的两种方式，一种是getMessages里实现的client端加上参数{params: xxx}然后server端通过request.query.xxx获取；一种是getChannelMessages里实现的在url加上参数
+http get 请求带参数的两种方式，一种是 getMessages 里实现的 client 端加上参数{params: xxx}然后 server 端通过 request.query.xxx 获取；一种是 getChannelMessages 里实现的在 url 加上参数
 
 #### mongodb 使用
 
@@ -158,8 +156,13 @@ $lookup 执行左外连接，关联同一数据库中另一个集合
 
 ## 一些能继续改进的
 
+设置好友，好友之间消息会实时提醒，但依然是所有人都能直接发送消息，在 searchContact 中依然能检索到所有人
+
 给群能设置头像
 
+给群添加新成员
+
+新的未读消息提醒 - 大概想法是，每个channel/contact，都对应个计数，只要有实时消息(SocketContext.tsx中处理)，就修改计数并重新渲染
 
 ## 一些问题处理记录
 
@@ -185,7 +188,7 @@ findOne({email: email})就是根据 email 去查询（这 email 得是 unique �
 似乎 logout 后就不能登录了？？ - 似乎是两个老账号有这个问题，新账号没这么问题，准确说是加入 logout 前登录并设置 profile 的账号会出问题 - 原作者似乎也有这问题，他注册了个新账号就不管了，或许我也把旧帐号删除就好了 \
 似乎第一次登录账号，在 profile 中选择图片后不能立刻显示 - 这个问题似乎是 profileSetup 逻辑问题，只要先修改好 firstName/lastName，云端 profileSetup 才为 true，这样上传图像才能本地显示 \
 在 chrome 上 login 居然没有显示密码按钮，但是 edge 上有 - edge 上也是偶尔有偶尔无 \
-似乎同一个instance，每个请求都执行了两次，感觉很奇怪 比如很多useEffect语句都搞了两次，这正常吗 - 在大多数情况下RESTful API(除了HTTP的post/patch会创建/更新资源外)都是幂等的所以多次调用跟一次调用一样 —— 但是用到post/patch地方就完了，比如创建群，一下子就创建了两个，完蛋 - 有时候又这问题了
+似乎同一个 instance，每个请求都执行了两次，感觉很奇怪 比如很多 useEffect 语句都搞了两次，这正常吗 - 在大多数情况下 RESTful API(除了 HTTP 的 post/patch 会创建/更新资源外)都是幂等的所以多次调用跟一次调用一样 —— 但是用到 post/patch 地方就完了，比如创建群，一下子就创建了两个，完蛋 - 有时候又这问题了
 
 ## 一些更远的问题
 

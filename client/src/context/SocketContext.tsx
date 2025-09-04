@@ -11,7 +11,7 @@ export const useSocket = () => {
 
 export const SocketProvider = ({ children }) => {
   const socket = useRef();
-  const { userInfo, addMessage } = useAppStore();
+  const { userInfo } = useAppStore();
 
   useEffect(() => {
     if (userInfo) {
@@ -27,22 +27,29 @@ export const SocketProvider = ({ children }) => {
         console.log("Connected to socket server");
       });
 
-      const handleReceiveMessage = (messageData) => {
-        const { selectedChatData, selectedChatType } = useAppStore.getState();
+      const handleReceiveMessage = (message) => {
+        const {
+          selectedChatData,
+          selectedChatType,
+          addMessage,
+          addContactInDMContactList,
+        } = useAppStore.getState();
 
         // selectedChatData是当前已打开的面板 好友profile信息 - 也就是说只接受打开面板的消息，其他消息不实时显示
         // selectedChatType不为undefined说明当前已经打开一个好友的界面
 
-        // selectedChatData._id === messageData.sender._id表示好友发来的消息
-        // selectedChatData._id === messageData.recipient._id表示我发给好友的消息（server收到我发对方的消息后，仍会转发给我）
+        // selectedChatData._id === message.sender._id表示好友发来的消息
+        // selectedChatData._id === message.recipient._id表示我发给好友的消息（server收到我发对方的消息后，仍会转发给我）
         if (
           !!selectedChatType &&
-          (selectedChatData._id === messageData.sender._id ||
-            selectedChatData._id === messageData.recipient._id)
+          (selectedChatData._id === message.sender._id ||
+            selectedChatData._id === message.recipient._id)
         ) {
-          // console.log("message rcv", messageData);
-          addMessage(messageData);
+          // console.log("message rcv", message);
+          addMessage(message);
         }
+
+        addContactInDMContactList(message);
       };
 
       const handleReceiveChannelMessage = (message) => {

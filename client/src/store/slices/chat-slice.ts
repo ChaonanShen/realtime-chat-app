@@ -14,7 +14,7 @@ export const createChatSlice = (set, get) => ({
   fileDownloadProgress: 0,
 
   // channel相关
-  channels: [],
+  channels: [], // channel群组列表
 
   setSelectedChatType: (selectedChatType) => set({ selectedChatType }),
   setSelectedChatData: (selectedChatData) => set({ selectedChatData }),
@@ -65,6 +65,31 @@ export const createChatSlice = (set, get) => ({
         },
       ],
     });
+  },
+
+  // 新消息到来，把对应联系人移到directMessagesContacts列表最前面
+  addContactInDMContactList: (message) => {
+    const dmContacts = get().directMessagesContacts; // 创建directMessagesContacts副本，然后修改后重新设置
+
+    const userId = get().userInfo.id;
+    const fromId =
+      message.sender._id === userId
+        ? message.recipient._id
+        : message.sender._id;
+    const fromData =
+      message.sender._id === userId ? message.recipient : message.sender;
+
+    const data = dmContacts.find((contact) => contact._id === fromId);
+    const index = dmContacts.findIndex((contact) => contact._id === fromId);
+
+    if (index !== undefined && index > -1) {
+      dmContacts.splice(index, 1); // 移除index位置的1个元素
+      dmContacts.unshift(data); // 将这个元素添加到最前面
+    } else {
+      dmContacts.unshift(fromData); // 如果是新联系人，直接添加到最前面
+    }
+
+    set({ directMessagesContacts: dmContacts });
   },
 
   // 遇到个新消息，就把对应群组channel移到channels列表的最前面
