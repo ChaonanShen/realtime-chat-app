@@ -39,8 +39,6 @@ export const signup = async (request, response, next) => {
     // 创建一个加密的，有时效性的身份凭证 jwt token
     response.cookie("jwt", createToken(user.email, user.id), {
       maxAge,
-      secure: true,
-      sameSite: "None",
     });
 
     return response.status(201).json({
@@ -82,8 +80,6 @@ export const login = async (request, response, next) => {
 
     response.cookie("jwt", createToken(user.email, user.id), {
       maxAge,
-      secure: true,
-      sameSite: "None",
     });
 
     // 登录是返回user所有内容
@@ -220,11 +216,7 @@ export const removeProfileImage = async (request, response, next) => {
 
 export const logout = (request, response, next) => {
   try {
-    response.cookie("jwt", "", {
-      maxAge: 1,
-      secure: true,
-      sameSite: "None",
-    });
+    response.cookie("jwt", "", { maxAge: 1 });
     return response.status(200).send("Logout successful");
   } catch (error) {
     console.log({ error });
