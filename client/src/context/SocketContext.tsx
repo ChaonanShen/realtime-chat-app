@@ -49,6 +49,7 @@ export const SocketProvider = ({ children }) => {
         const { selectedChatData, selectedChatType, addMessage } =
           useAppStore.getState();
 
+        // 如果当前打开群消息面板就是消息所在群，就直接添加并展示
         if (!!selectedChatType && selectedChatData._id === message.channelId) {
           // console.log("channel message rcv", message);
           addMessage(message);

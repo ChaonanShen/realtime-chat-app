@@ -70,7 +70,7 @@ const setupSocket = (server) => {
     const finalData = { ...messageData._doc, channelId: channel._id };
 
     if (channel && channel.members) {
-      // 遍历所有群成员以及admin群主
+      // 遍历所有群成员以及admin群主 如果在线就发送
       channel.members.forEach((member) => {
         const memberSocketId = userSocketMap.get(member._id.toString());
         if (memberSocketId) {
