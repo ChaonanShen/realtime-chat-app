@@ -143,6 +143,8 @@ const updateProfile = async (request, response, next)中，通过request.body.co
 */
 ```
 
+http get请求带参数的两种方式，一种是getMessages里实现的client端加上参数{params: xxx}然后server端通过request.query.xxx获取；一种是getChannelMessages里实现的在url加上参数
+
 #### mongodb 使用
 
 mongodb NoSQL 一条数据记录是 document 文档(类比 SQL 的 row 行)，一组文档的容器 collection 集合(类比 SQL 的 Table 表)，一组集合的容器叫 database(和 SQL 一样) field 字段(SQL 中的 column 列) \
@@ -153,6 +155,11 @@ mongodb NoSQL 一条数据记录是 document 文档(类比 SQL 的 row 行)，�
 aggregation pipeline 是通过一系列有序阶段对数据进行处理 \
 $match过滤文档 $group分组，并对每组数据使用$sum/$avg等计算统计 $sort/$skip/$limit
 $lookup 执行左外连接，关联同一数据库中另一个集合
+
+## 一些能继续改进的
+
+给群能设置头像
+
 
 ## 一些问题处理记录
 

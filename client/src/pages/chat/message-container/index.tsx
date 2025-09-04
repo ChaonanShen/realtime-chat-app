@@ -2,7 +2,11 @@ import { useAppStore } from "@/store";
 import { useEffect, useRef, useState } from "react";
 import moment from "moment";
 import { apiClient } from "@/lib/api-client";
-import { HOST, GET_MESSAGES_ROUTE } from "@/utils/constants";
+import {
+  HOST,
+  GET_MESSAGES_ROUTE,
+  GET_CHANNEL_MESSAGES_ROUTE,
+} from "@/utils/constants";
 import { MdFolderZip } from "react-icons/md";
 import { IoMdArrowRoundDown } from "react-icons/io";
 import { IoCloseSharp } from "react-icons/io5";
@@ -36,7 +40,9 @@ const MessageContainer = () => {
   // 每次selectedChatData/Type变化和setSelectedChatMessage调用，就获取下该contact的所有消息
   // 有多个用的地方，比如DM里contact列表和搜索contact列表，都需要选中某个contact后获取相关消息
   useEffect(() => {
-    // 传入对方id
+    // 注意这里getMessage和getChannelMessages用了两种http get的传参方式，一种是params，一种是url参数
+
+    // 获取与某联系人消息 传入对方id
     const getMessage = async () => {
       try {
         const response = await apiClient.get(GET_MESSAGES_ROUTE, {
@@ -52,8 +58,27 @@ const MessageContainer = () => {
       }
     };
 
+    // 获取channel群组消息 传入channelId
+    const getChannelMessages = async () => {
+      try {
+        const response = await apiClient.get(
+          `${GET_CHANNEL_MESSAGES_ROUTE}/${selectedChatData._id}`,
+          {
+            withCredentials: true,
+          }
+        );
+
+        if (response.status === 200 && response.data.messages) {
+          setSelectedChatMessages(response.data.messages);
+        }
+      } catch (error) {
+        console.log({ error });
+      }
+    };
+
     if (selectedChatData._id) {
       if (selectedChatType === "contact") getMessage();
+      else if (selectedChatType === "channel") getChannelMessages();
     }
   }, [selectedChatData, selectedChatType, setSelectedChatMessages]);
 
