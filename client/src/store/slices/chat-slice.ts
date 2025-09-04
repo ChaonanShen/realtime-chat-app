@@ -66,4 +66,18 @@ export const createChatSlice = (set, get) => ({
       ],
     });
   },
+
+  // 遇到个新消息，就把对应群组channel移到channels列表的最前面
+  addChannelInChannelList: (message) => {
+    const channels = get().channels; // 创建channels副本，然后修改后重新设置
+    const data = channels.find((channel) => channel._id === message.channelId);
+    const index = channels.findIndex(
+      (channel) => channel._id === message.channelId
+    );
+    if (data && index !== undefined && index > -1) {
+      channels.splice(index, 1); // 移除index位置的1个元素
+      channels.unshift(data); // 将这个元素添加到最前面
+      set({ channels });
+    }
+  },
 });
