@@ -110,6 +110,22 @@ sonner 用于跳出弹窗，提示一些失败或成功消息，比如注册失�
 这些都只处理当前打开的好友界面或者群组界面的实时消息，其他未打卡的界面的消息目前不会直接显示 —— 未来可以增加实时消息提醒功能 \
 目前就是打开某个好友/群组界面，然后 http 获取历史消息，并且这之后实时消息通过 socket.io 接收
 
+### 本地开发
+
+client npm run dev \
+server npx nodemon index.js 修改后自动重启服务器
+
+### 云端部署
+
+在阿里云轻量应用服务器上尝试 \
+先安装 nodejs mongodb 这些环境(阿里云 OS 用 yum，注意 nodejs 要 20 版本以上) \
+然后 server 端.env 里 ORIGIN 里的 localhost 改成公有 ip \
+部署的时候把生成 cookie 里 secure/sameSite 选项都去除（具体原因还未知），注意要修改.env 中的 ip 地址 \
+npm run dev 运行后端，npx vite --host 运行前端 \
+然后本地浏览器连接前端的 ip:port 即可
+
+理解下整个过程，本地浏览器发送出一个请求，前端生成一个 html 然后返回，本地拿这个 html 渲染
+
 ### 一些库的使用
 
 #### axios 库 http 请求
@@ -162,7 +178,7 @@ $lookup 执行左外连接，关联同一数据库中另一个集合
 
 给群添加新成员
 
-新的未读消息提醒 - 大概想法是，每个channel/contact，都对应个计数，只要有实时消息(SocketContext.tsx中处理)，就修改计数并重新渲染
+新的未读消息提醒 - 大概想法是，每个 channel/contact，都对应个计数，只要有实时消息(SocketContext.tsx 中处理)，就修改计数并重新渲染
 
 ## 一些问题处理记录
 
